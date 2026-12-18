@@ -13,8 +13,7 @@
   <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/ddww10077/3X-UI.svg" alt="GO Version"></a>
   <a href="https://github.com/ddww10077/3X-UI/releases/latest"><img src="https://img.shields.io/github/downloads/ddww10077/3X-UI/total.svg" alt="Downloads"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="https://pkg.go.dev/github.com/mhsanaei/3x-ui/v3"><img src="https://pkg.go.dev/badge/github.com/mhsanaei/3x-ui/v3.svg" alt="Go Reference"></a>
-  <a href="https://github.com/ddww10077/3X-UI/tree/main/docs"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
+  <a href="https://github.com/ddww10077/3X-UI/tree/main/docs"><img src="https://img.shields.io/badge/docs-project-docs-22d3ee" alt="Project documentation"></a>
 </p>
 
 **3X-UI** هي لوحة تحكم ويب متقدمة ومفتوحة المصدر لإدارة خوادم [Xray-core](https://github.com/XTLS/Xray-core). توفّر واجهة نظيفة ومتعددة اللغات لنشر وتكوين ومراقبة مجموعة واسعة من بروتوكولات الوكيل وVPN — من خادم VPS واحد إلى عمليات النشر متعددة العقد.
