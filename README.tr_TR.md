@@ -13,8 +13,7 @@
   <a href="#"><img src="https://img.shields.io/github/go-mod/go-version/ddww10077/3X-UI.svg" alt="GO Version"></a>
   <a href="https://github.com/ddww10077/3X-UI/releases/latest"><img src="https://img.shields.io/github/downloads/ddww10077/3X-UI/total.svg" alt="Downloads"></a>
   <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/license-GPL%20V3-blue.svg?longCache=true" alt="License"></a>
-  <a href="https://pkg.go.dev/github.com/mhsanaei/3x-ui/v3"><img src="https://pkg.go.dev/badge/github.com/mhsanaei/3x-ui/v3.svg" alt="Go Reference"></a>
-  <a href="https://github.com/ddww10077/3X-UI/tree/main/docs"><img src="https://img.shields.io/badge/docs-docs.sanaei.dev-22d3ee" alt="Documentation"></a>
+  <a href="https://github.com/ddww10077/3X-UI/tree/main/docs"><img src="https://img.shields.io/badge/docs-project-docs-22d3ee" alt="Project documentation"></a>
 </p>
 
 **3X-UI**, [Xray-core](https://github.com/XTLS/Xray-core) sunucularını yönetmek için geliştirilmiş profesyonel, açık kaynaklı bir web kontrol panelidir. Tek bir sanal sunucudan (VPS) çok düğümlü (multi-node) dağıtımlara kadar çok çeşitli proxy ve VPN protokollerini kurmak, yapılandırmak ve izlemek için temiz, çok dilli bir arayüz sağlar.
