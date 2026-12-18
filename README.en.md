@@ -147,7 +147,7 @@ The source SQLite file is left untouched; remove it manually once you have verif
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON keyring (mode `0600`) holding the active key id and its base64 32-byte keys | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | A single base64 32-byte key, used only when the key file cannot be loaded | — |
 
-The complete list is on the [environment variables reference](https://docs.sanaei.dev/docs/reference/env-vars).
+The complete list is on the [environment variables reference](https://github.com/ddww10077/3X-UI/blob/main/docs/content/docs/en/reference/env-vars.mdx).
 
 ## Supported Languages
 
