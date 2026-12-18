@@ -147,7 +147,7 @@ systemctl restart x-ui
 | `XUI_NODE_TOKEN_KEY_FILE` | JSON 密钥环（权限 `0600`），包含活动密钥 ID 及其 base64 编码的 32 字节密钥 | `/etc/x-ui/node_token_key.json` |
 | `XUI_NODE_TOKEN_KEY` | 单个 base64 编码的 32 字节密钥，仅在无法加载密钥文件时使用 | — |
 
-完整列表请参阅[环境变量参考](https://docs.sanaei.dev/zh/docs/reference/env-vars)。
+完整列表请参阅[环境变量参考](https://github.com/ddww10077/3X-UI/blob/main/docs/content/docs/zh/reference/env-vars.mdx)。
 
 ## 支持的语言
 
