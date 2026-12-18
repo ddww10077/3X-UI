@@ -85,7 +85,7 @@ Durante la instalación se generan un nombre de usuario, una contraseña y una r
 
 Cada recurso de la publicación se publica con una suma `.sha256` junto a él. Tanto `install.sh` como el actualizador verifican el archivo contra esa suma y abortan si no coincide.
 
-Para la documentación completa —instalación, configuración, operación y la referencia completa de la API— visita **[docs.sanaei.dev](https://github.com/ddww10077/3X-UI/tree/main/docs)**.
+Para la documentación completa —instalación, configuración, operación y la referencia completa de la API— visita **[documentación del proyecto](https://github.com/ddww10077/3X-UI/tree/main/docs)**.
 
 ### Instalación desatendida
 
