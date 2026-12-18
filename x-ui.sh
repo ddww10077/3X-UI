@@ -798,24 +798,6 @@ update() {
     fi
 }
 
-update_dev() {
-    confirm "This will update x-ui to the latest DEV commit (the rolling 'dev-latest' build, not a stable release). Your data is preserved. Continue?" "y"
-    if [[ $? != 0 ]]; then
-        LOGE "Cancelled"
-        if [[ $# == 0 ]]; then
-            before_show_menu
-        fi
-        return 0
-    fi
-    # XUI_UPDATE_TAG tells update.sh to install the dev-latest pre-release
-    # instead of the latest stable tag.
-    XUI_UPDATE_TAG="dev-latest" bash <(curl -Ls https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/update.sh)
-    if [[ $? == 0 ]]; then
-        LOGI "Dev update is complete, Panel has automatically restarted "
-        before_show_menu
-    fi
-}
-
 replace_xui_script() {
     local url="$1"
     local use_if_modified_since="$2"
@@ -1816,19 +1798,19 @@ firewall_menu() {
             open_ports
             firewall_menu
             ;;
-        4)
+        3)
             delete_ports
             firewall_menu
             ;;
-        5)
+        4)
             ufw enable
             firewall_menu
             ;;
-        6)
+        5)
             ufw disable
             firewall_menu
             ;;
-        7)
+        6)
             ufw status verbose
             firewall_menu
             ;;
@@ -2081,7 +2063,7 @@ update_geo() {
         3)
             run_geo_update "runetfreedom datasets" update_geofiles "RU"
             ;;
-        4)
+        3)
             run_geo_update "geo files" update_all_geofiles
             ;;
         *)
@@ -2206,7 +2188,7 @@ ssl_cert_issue_main() {
             fi
             ssl_cert_issue_main
             ;;
-        4)
+        3)
             local domains=$(find /root/cert/ -mindepth 1 -maxdepth 1 -type d -exec basename {} \; 2> /dev/null)
             if [ -z "$domains" ]; then
                 echo "No certificates found under /root/cert."
@@ -2237,7 +2219,7 @@ ssl_cert_issue_main() {
             fi
             ssl_cert_issue_main
             ;;
-        5)
+        4)
             echo -e "${green}\t1.${plain} Use a certificate from /root/cert"
             echo -e "${green}\t2.${plain} Enter custom certificate file paths (e.g. certbot, /etc/letsencrypt/...)"
             read -rp "Choose an option: " pathChoice
@@ -2293,7 +2275,7 @@ ssl_cert_issue_main() {
             fi
             ssl_cert_issue_main
             ;;
-        6)
+        5)
             echo -e "${yellow}Let's Encrypt SSL Certificate for IP Address${plain}"
             echo -e "This will obtain a certificate for your server's IP using the shortlived profile."
             echo -e "${yellow}Certificate valid for ~6 days, auto-renews via acme.sh cron job.${plain}"
@@ -3048,11 +3030,11 @@ iplimit_main() {
             fi
             iplimit_main
             ;;
-        4)
+        3)
             show_banlog
             iplimit_main
             ;;
-        5)
+        4)
             read -rp "Enter the IP address you want to ban: " ban_ip
             ip_validation
             if [[ $ban_ip =~ $ipv4_regex || $ban_ip =~ $ipv6_regex ]]; then
@@ -3063,7 +3045,7 @@ iplimit_main() {
             fi
             iplimit_main
             ;;
-        6)
+        5)
             read -rp "Enter the IP address you want to unban: " unban_ip
             ip_validation
             if [[ $unban_ip =~ $ipv4_regex || $unban_ip =~ $ipv6_regex ]]; then
@@ -3074,15 +3056,15 @@ iplimit_main() {
             fi
             iplimit_main
             ;;
-        7)
+        6)
             tail -f /var/log/fail2ban.log
             iplimit_main
             ;;
-        8)
+        7)
             service fail2ban status
             iplimit_main
             ;;
-        9)
+        8)
             if [[ $release == "alpine" ]]; then
                 rc-service fail2ban restart
             else
@@ -3090,7 +3072,7 @@ iplimit_main() {
             fi
             iplimit_main
             ;;
-        10)
+        9)
             remove_iplimit
             iplimit_main
             ;;
@@ -4303,31 +4285,31 @@ postgresql_menu() {
             postgresql_status
             postgresql_menu
             ;;
-        4)
+        3)
             postgresql_start
             postgresql_menu
             ;;
-        5)
+        4)
             postgresql_stop
             postgresql_menu
             ;;
-        6)
+        5)
             postgresql_restart
             postgresql_menu
             ;;
-        7)
+        6)
             postgresql_enable
             postgresql_menu
             ;;
-        8)
+        7)
             postgresql_log
             postgresql_menu
             ;;
-        9)
+        8)
             migrate_db_prompt
             postgresql_menu
             ;;
-        10)
+        9)
             read -rp "Required PostgreSQL major version (empty = any): " pg_client_ver
             pg_upgrade_client "$pg_client_ver"
             postgresql_menu
@@ -4448,7 +4430,6 @@ show_usage() {
 │  ${blue}x-ui log${plain}                   - Check logs                       │
 │  ${blue}x-ui banlog${plain}                - Check Fail2ban ban logs          │
 │  ${blue}x-ui update${plain}                - Update                           │
-│  ${blue}x-ui update-dev${plain}            - Update to Dev channel (latest)   │
 │  ${blue}x-ui update-all-geofiles${plain}   - Update all geo files             │
 │  ${blue}x-ui migrateDB [file]${plain}      - Convert .db <-> .dump (SQLite)   │
 │  ${blue}x-ui pgclient [ver]${plain}        - Upgrade pg_dump/pg_restore tools │
@@ -4466,42 +4447,41 @@ show_menu() {
 │────────────────────────────────────────────────│
 │  ${green}1.${plain} Install                                   │
 │  ${green}2.${plain} Update                                    │
-│  ${green}3.${plain} Update to Dev Channel (latest commit)     │
-│  ${green}4.${plain} Update Menu                               │
-│  ${green}5.${plain} Legacy Version                            │
-│  ${green}6.${plain} Uninstall                                 │
+│  ${green}3.${plain} Update Menu                               │
+│  ${green}4.${plain} Legacy Version                            │
+│  ${green}5.${plain} Uninstall                                 │
 │────────────────────────────────────────────────│
-│  ${green}7.${plain} Reset Username & Password                 │
-│  ${green}8.${plain} Reset Web Base Path                       │
-│  ${green}9.${plain} Reset Settings                            │
-│  ${green}10.${plain} Change Port                              │
-│  ${green}11.${plain} View Current Settings                    │
+│  ${green}6.${plain} Reset Username & Password                 │
+│  ${green}7.${plain} Reset Web Base Path                       │
+│  ${green}8.${plain} Reset Settings                            │
+│  ${green}9.${plain} Change Port                              │
+│  ${green}10.${plain} View Current Settings                    │
 │────────────────────────────────────────────────│
-│  ${green}12.${plain} Start                                    │
-│  ${green}13.${plain} Stop                                     │
-│  ${green}14.${plain} Restart                                  │
-|  ${green}15.${plain} Restart Xray                             │
-│  ${green}16.${plain} Check Status                             │
-│  ${green}17.${plain} Logs Management                          │
+│  ${green}11.${plain} Start                                    │
+│  ${green}12.${plain} Stop                                     │
+│  ${green}13.${plain} Restart                                  │
+|  ${green}14.${plain} Restart Xray                             │
+│  ${green}15.${plain} Check Status                             │
+│  ${green}16.${plain} Logs Management                          │
 │────────────────────────────────────────────────│
-│  ${green}18.${plain} Enable Autostart                         │
-│  ${green}19.${plain} Disable Autostart                        │
+│  ${green}17.${plain} Enable Autostart                         │
+│  ${green}18.${plain} Disable Autostart                        │
 │────────────────────────────────────────────────│
-│  ${green}20.${plain} SSL Certificate Management               │
-│  ${green}21.${plain} Cloudflare SSL Certificate               │
-│  ${green}22.${plain} IP Limit Management                      │
-│  ${green}23.${plain} Firewall Management                      │
-│  ${green}24.${plain} SSH Port Forwarding Management           │
-│  ${green}25.${plain} PostgreSQL Management                    │
+│  ${green}19.${plain} SSL Certificate Management               │
+│  ${green}20.${plain} Cloudflare SSL Certificate               │
+│  ${green}21.${plain} IP Limit Management                      │
+│  ${green}22.${plain} Firewall Management                      │
+│  ${green}23.${plain} SSH Port Forwarding Management           │
+│  ${green}24.${plain} PostgreSQL Management                    │
 │────────────────────────────────────────────────│
-│  ${green}26.${plain} Enable BBR                               │
-│  ${green}27.${plain} Update Geo Files                         │
-│  ${green}28.${plain} Speedtest by Ookla                       │
-│  ${green}29.${plain} Librespeed                               │
+│  ${green}25.${plain} Enable BBR                               │
+│  ${green}26.${plain} Update Geo Files                         │
+│  ${green}27.${plain} Speedtest by Ookla                       │
+│  ${green}28.${plain} Librespeed                               │
 ╚────────────────────────────────────────────────╝
 "
     show_status
-    echo && read -rp "Please enter your selection [0-29]: " num
+    echo && read -rp "Please enter your selection [0-28]: " num
 
     case "${num}" in
         0)
@@ -4514,88 +4494,85 @@ show_menu() {
             check_install && update
             ;;
         3)
-            check_install && update_dev
-            ;;
-        4)
             check_install && update_menu
             ;;
-        5)
+        4)
             check_install && legacy_version
             ;;
-        6)
+        5)
             check_install && uninstall
             ;;
-        7)
+        6)
             check_install && reset_user
             ;;
-        8)
+        7)
             check_install && reset_webbasepath
             ;;
-        9)
+        8)
             check_install && reset_config
             ;;
-        10)
+        9)
             check_install && set_port
             ;;
-        11)
+        10)
             check_install && check_config
             ;;
-        12)
+        11)
             check_install && start
             ;;
-        13)
+        12)
             check_install && stop
             ;;
-        14)
+        13)
             check_install && restart
             ;;
-        15)
+        14)
             check_install && restart_xray
             ;;
-        16)
+        15)
             check_install && status
             ;;
-        17)
+        16)
             check_install && show_log
             ;;
-        18)
+        17)
             check_install && enable
             ;;
-        19)
+        18)
             check_install && disable
             ;;
-        20)
+        19)
             ssl_cert_issue_main
             ;;
-        21)
+        20)
             ssl_cert_issue_CF
             ;;
-        22)
+        21)
             iplimit_main
             ;;
-        23)
+        22)
             firewall_menu
             ;;
-        24)
+        23)
             SSH_port_forwarding
             ;;
-        25)
+        24)
             postgresql_menu
             ;;
-        26)
+        25)
             bbr_menu
             ;;
-        27)
+        26)
             update_geo
             ;;
-        28)
+        27)
             run_speedtest
             ;;
-        29)
+        28)
             run_librespeed
             ;;
         *)
-            LOGE "Please enter the correct number [0-29]"
+            LOGE "Please enter the correct number [0-28]"
             ;;
     esac
 }
@@ -4637,9 +4614,6 @@ if [[ $# -gt 0 ]]; then
             ;;
         "update")
             check_install 0 && update 0
-            ;;
-        "update-dev")
-            check_install 0 && update_dev 0
             ;;
         "legacy")
             check_install 0 && legacy_version 0
