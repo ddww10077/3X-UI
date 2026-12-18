@@ -85,7 +85,7 @@ Kurulum sırasında rastgele bir kullanıcı adı, şifre ve erişim yolu oluşt
 
 Her yayın dosyası, yanında bir `.sha256` sağlama toplamıyla birlikte yayımlanır. Hem `install.sh` hem de güncelleyici, arşivi bu toplama karşı doğrular ve uyuşmazlık halinde işlemi durdurur.
 
-Tam dokümantasyon — kurulum, yapılandırma, işletim ve eksiksiz API referansı — için **[docs.sanaei.dev](https://github.com/ddww10077/3X-UI/tree/main/docs)** adresini ziyaret edin.
+Tam dokümantasyon — kurulum, yapılandırma, işletim ve eksiksiz API referansı — için **[proje belgeleri](https://github.com/ddww10077/3X-UI/tree/main/docs)** adresini ziyaret edin.
 
 ### Etkileşimsiz kurulum
 
