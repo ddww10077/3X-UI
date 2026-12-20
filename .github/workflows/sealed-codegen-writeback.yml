@@ -1,0 +1,50 @@
+name: Sealed Codegen Writeback (temporary)
+
+# TEMPORARY sealed-branch helper: regenerates generated schemas/types/zod/examples
+# and the OpenAPI spec in the cloud (where the Go toolchain works) and commits the
+# deterministic artifacts back to the sealed branch. It never fetches upstream
+# code. This workflow is removed after the artifacts are written back.
+on:
+  push:
+    branches:
+      - sealed/v3.12.0
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  writeback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: true
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Stub internal/web/dist for go:embed
+        run: mkdir -p internal/web/dist && touch internal/web/dist/.gitkeep
+      - name: Install frontend deps
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Regenerate schemas, examples and OpenAPI
+        working-directory: frontend
+        run: npm run gen
+      - name: Sync docs OpenAPI copy
+        run: cp frontend/public/openapi.json docs/public/openapi.json
+      - name: Commit generated artifacts back
+        run: |
+          git config user.name "ddww10077"
+          git config user.email "ddww10077@users.noreply.github.com"
+          git add frontend/src/generated frontend/public/openapi.json docs/public/openapi.json
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(sealed): regenerate OpenAPI schemas and examples for v3.12.0"
+          git push origin HEAD:sealed/v3.12.0
