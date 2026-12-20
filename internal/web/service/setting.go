@@ -234,7 +234,6 @@ var defaultValueMap = map[string]string{
 
 	"xrayOutboundTestUrl": "https://www.google.com/generate_204",
 	"panelOutbound":       "",
-	"devChannelEnable":    "false",
 
 	// LDAP defaults
 	"ldapEnable":             "false",
@@ -1440,16 +1439,6 @@ func (s *SettingService) SetRestartXrayOnClientDisable(value bool) error {
 	return s.setBool("restartXrayOnClientDisable", value)
 }
 
-// GetDevChannelEnable reports whether the panel self-update tracks the rolling
-// per-commit dev release instead of the latest stable tag.
-func (s *SettingService) GetDevChannelEnable() (bool, error) {
-	return s.getBool("devChannelEnable")
-}
-
-func (s *SettingService) SetDevChannelEnable(value bool) error {
-	return s.setBool("devChannelEnable", value)
-}
-
 // GetIpLimitEnable reports whether the IP-limit feature is available. Always
 // true since the panel enforces limits via the core's online-stats API; on an
 // older core the job falls back to access-log parsing and warns there when the
@@ -2146,7 +2135,6 @@ func (s *SettingService) GetDefaultSettings(host string) (any, error) {
 		"accessLogEnable":  func() (any, error) { return s.GetAccessLogEnable() },
 		"webDomain":        func() (any, error) { return s.GetWebDomain() },
 		"subDomain":        func() (any, error) { return s.GetSubDomain() },
-		"devChannelEnable": func() (any, error) { return s.GetDevChannelEnable() },
 		"isDevBuild":       func() (any, error) { return config.IsDevBuild(), nil },
 	}
 
