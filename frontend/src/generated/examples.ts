@@ -1489,6 +1489,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "value": ""
   },
   "Sponsor": {
+    "contact": "https://t.me/example",
     "enable": true,
     "from": "2026-10-01T00:00:00Z",
     "id": "acme-2026-10",
@@ -1506,6 +1507,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "contact": "https://t.me/example",
     "sponsors": [
       {
+        "contact": "https://t.me/example",
         "enable": true,
         "from": "2026-10-01T00:00:00Z",
         "id": "acme-2026-10",

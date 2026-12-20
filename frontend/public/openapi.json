@@ -5190,7 +5190,7 @@
         "type": "object"
       },
       "PanelUpdateStatus": {
-        "description": "PanelUpdateStatus reports the outcome of the most recently launched panel\nself-update. RunID lets the caller confirm this status belongs to the\nupdate it started rather than a stale result left over from an earlier\nrun; State is one of \"pending\", \"success\", or \"failed\". RunID is a decimal\nstring, not a JSON number: it's a formatted UnixNano timestamp, and\nJavaScript's number type can't represent that precisely (it exceeds\nNumber.MAX_SAFE_INTEGER), which would let two different runs round to the\nsame value on the wire and defeat the whole point of this field.",
+        "description": "PanelUpdateStatus reports the outcome of the most recently launched panel\nself-update. A sealed build has no updater, so this remains a best-effort\nread of any legacy status file left behind by an older installation.",
         "properties": {
           "exitCode": {
             "example": 0,
@@ -5784,8 +5784,12 @@
         "type": "object"
       },
       "Sponsor": {
-        "description": "Sponsor is one paid placement published in the repo's sponsors.json.",
+        "description": "Sponsor is one paid placement kept for API/response compatibility. The\nsealed v3.12.0 build does not load an upstream sponsor advertisement.",
         "properties": {
+          "contact": {
+            "example": "https://t.me/example",
+            "type": "string"
+          },
           "enable": {
             "example": true,
             "nullable": true,
@@ -6625,6 +6629,7 @@
                     "contact": "https://t.me/example",
                     "sponsors": [
                       {
+                        "contact": "https://t.me/example",
                         "enable": true,
                         "from": "2026-10-01T00:00:00Z",
                         "id": "acme-2026-10",
@@ -8380,7 +8385,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Check whether a newer 3x-ui release is available on GitHub.",
+        "summary": "Sealed v3.12.0: returns the current version with updateAvailable=false; no GitHub upstream check.",
         "operationId": "get_panel_api_server_getPanelUpdateInfo",
         "responses": {
           "200": {
@@ -8961,7 +8966,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Sealed v3.12.0: panel self-update is disabled; this endpoint rejects every update attempt.",
+        "summary": "Sealed v3.12.0: panel self-update is disabled; this endpoint always returns an error. Bearer-token callers still need admin or node-admin scope.",
         "operationId": "post_panel_api_server_updatePanel",
         "requestBody": {
           "required": false,
@@ -9013,7 +9018,7 @@
         "tags": [
           "Server"
         ],
-        "summary": "Sealed v3.12.0: update channel switching is disabled; this endpoint rejects every channel change.",
+        "summary": "Sealed v3.12.0: update-channel switching is disabled; this endpoint always returns an error.",
         "operationId": "post_panel_api_server_setUpdateChannel",
         "requestBody": {
           "required": true,
@@ -14758,7 +14763,7 @@
         "tags": [
           "Nodes"
         ],
-        "summary": "Trigger the official panel self-updater on each given node (downloads the latest release and restarts). Only enabled, online nodes are updated; offline/disabled ones are reported as skipped. Set \"dev\": true to move the nodes to the rolling per-commit dev channel instead of the latest stable release. Returns a per-node result list.",
+        "summary": "Sealed v3.12.0: node panel self-updates are disabled; this endpoint always returns an error and does not contact upstream releases.",
         "operationId": "post_panel_api_nodes_updatePanel",
         "requestBody": {
           "required": true,

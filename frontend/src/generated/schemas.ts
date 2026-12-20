@@ -5164,7 +5164,7 @@ export const SCHEMAS: Record<string, unknown> = {
     "type": "object"
   },
   "PanelUpdateStatus": {
-    "description": "PanelUpdateStatus reports the outcome of the most recently launched panel\nself-update. RunID lets the caller confirm this status belongs to the\nupdate it started rather than a stale result left over from an earlier\nrun; State is one of \"pending\", \"success\", or \"failed\". RunID is a decimal\nstring, not a JSON number: it's a formatted UnixNano timestamp, and\nJavaScript's number type can't represent that precisely (it exceeds\nNumber.MAX_SAFE_INTEGER), which would let two different runs round to the\nsame value on the wire and defeat the whole point of this field.",
+    "description": "PanelUpdateStatus reports the outcome of the most recently launched panel\nself-update. A sealed build has no updater, so this remains a best-effort\nread of any legacy status file left behind by an older installation.",
     "properties": {
       "exitCode": {
         "example": 0,
@@ -5758,8 +5758,12 @@ export const SCHEMAS: Record<string, unknown> = {
     "type": "object"
   },
   "Sponsor": {
-    "description": "Sponsor is one paid placement published in the repo's sponsors.json.",
+    "description": "Sponsor is one paid placement kept for API/response compatibility. The\nsealed v3.12.0 build does not load an upstream sponsor advertisement.",
     "properties": {
+      "contact": {
+        "example": "https://t.me/example",
+        "type": "string"
+      },
       "enable": {
         "example": true,
         "nullable": true,

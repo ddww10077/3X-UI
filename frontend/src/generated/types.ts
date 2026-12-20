@@ -1301,6 +1301,7 @@ export interface Setting {
 }
 
 export interface Sponsor {
+  contact?: string;
   enable?: boolean | null;
   from?: string | null;
   id: string;

@@ -1386,6 +1386,7 @@ export const SettingSchema = z.object({
 export type Setting = z.infer<typeof SettingSchema>;
 
 export const SponsorSchema = z.object({
+  contact: z.string().optional(),
   enable: z.boolean().nullable().optional(),
   from: z.string().nullable().optional(),
   id: z.string(),
