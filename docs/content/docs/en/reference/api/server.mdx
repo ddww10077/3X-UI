@@ -64,8 +64,9 @@ _openapi:
       title: List Xray binary versions available for install on this host.
       url: '#list-xray-binary-versions-available-for-install-on-this-host'
     - depth: 2
-      title: Check whether a newer 3x-ui release is available on GitHub.
-      url: '#check-whether-a-newer-3x-ui-release-is-available-on-github'
+      title: 'Sealed v3.12.0: returns the current version with updateAvailable=false;
+        no GitHub upstream check.'
+      url: '#sealed-v3120-returns-the-current-version-with-updateavailablefalse-no-github-upstream-check'
     - depth: 2
       title: Report the outcome of the most recently launched panel self-update (see
         POST updatePanel). Compare the returned runId against the one
@@ -124,13 +125,14 @@ _openapi:
         newest release.
       url: '#download-and-install-the-specified-xray-version-pass-latest-for-the-newest-release'
     - depth: 2
-      title: Self-update the panel to the latest version. The server restarts on
-        success. Bearer-token callers need admin or node-admin scope.
-      url: '#self-update-the-panel-to-the-latest-version-the-server-restarts-on-success-bearer-token-callers-need-admin-or-node-admin-scope'
+      title: 'Sealed v3.12.0: panel self-update is disabled; this endpoint always
+        returns an error. Bearer-token callers still need admin or node-admin
+        scope.'
+      url: '#sealed-v3120-panel-self-update-is-disabled-this-endpoint-always-returns-an-error-bearer-token-callers-still-need-admin-or-node-admin-scope'
     - depth: 2
-      title: Toggle the panel update channel between stable and the rolling per-commit
-        dev release. Only effective on dev builds.
-      url: '#toggle-the-panel-update-channel-between-stable-and-the-rolling-per-commit-dev-release-only-effective-on-dev-builds'
+      title: 'Sealed v3.12.0: update-channel switching is disabled; this endpoint
+        always returns an error.'
+      url: '#sealed-v3120-update-channel-switching-is-disabled-this-endpoint-always-returns-an-error'
     - depth: 2
       title: Refresh the default GeoIP / GeoSite data files. Use the /:fileName
         variant to update one file.
@@ -237,8 +239,9 @@ _openapi:
         id: time-series-of-observatory-probe-results-for-one-outbound-tag-same-t-v-shape-as-the-other-history-endpoints
       - content: List Xray binary versions available for install on this host.
         id: list-xray-binary-versions-available-for-install-on-this-host
-      - content: Check whether a newer 3x-ui release is available on GitHub.
-        id: check-whether-a-newer-3x-ui-release-is-available-on-github
+      - content: 'Sealed v3.12.0: returns the current version with
+          updateAvailable=false; no GitHub upstream check.'
+        id: sealed-v3120-returns-the-current-version-with-updateavailablefalse-no-github-upstream-check
       - content: Report the outcome of the most recently launched panel self-update (see
           POST updatePanel). Compare the returned runId against the one
           updatePanel returned to tell this run apart from a stale result.
@@ -282,12 +285,13 @@ _openapi:
       - content: Download and install the specified Xray version. Pass "latest" for the
           newest release.
         id: download-and-install-the-specified-xray-version-pass-latest-for-the-newest-release
-      - content: Self-update the panel to the latest version. The server restarts on
-          success. Bearer-token callers need admin or node-admin scope.
-        id: self-update-the-panel-to-the-latest-version-the-server-restarts-on-success-bearer-token-callers-need-admin-or-node-admin-scope
-      - content: Toggle the panel update channel between stable and the rolling
-          per-commit dev release. Only effective on dev builds.
-        id: toggle-the-panel-update-channel-between-stable-and-the-rolling-per-commit-dev-release-only-effective-on-dev-builds
+      - content: 'Sealed v3.12.0: panel self-update is disabled; this endpoint always
+          returns an error. Bearer-token callers still need admin or node-admin
+          scope.'
+        id: sealed-v3120-panel-self-update-is-disabled-this-endpoint-always-returns-an-error-bearer-token-callers-still-need-admin-or-node-admin-scope
+      - content: 'Sealed v3.12.0: update-channel switching is disabled; this endpoint
+          always returns an error.'
+        id: sealed-v3120-update-channel-switching-is-disabled-this-endpoint-always-returns-an-error
       - content: Refresh the default GeoIP / GeoSite data files. Use the /:fileName
           variant to update one file.
         id: refresh-the-default-geoip--geosite-data-files-use-the-filename-variant-to-update-one-file
