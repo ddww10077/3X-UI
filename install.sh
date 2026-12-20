@@ -10,7 +10,7 @@ xui_folder="${XUI_MAIN_FOLDER:=/usr/local/x-ui}"
 xui_service="${XUI_SERVICE:=/etc/systemd/system}"
 
 # check root
-[[ $EUID -ne 0 ]] && echo -e "${red}Fatal error: ${plain} Please run this script with root privilege \n " && exit 1
+[[ $EUID -ne 0 ]] && echo -e "${red}致命错误：${plain} 请以 root 权限运行此脚本 \n " && exit 1
 
 # Check OS and set release variable
 if [[ -f /etc/os-release ]]; then
@@ -20,10 +20,10 @@ elif [[ -f /usr/lib/os-release ]]; then
     source /usr/lib/os-release
     release=$ID
 else
-    echo "Failed to check the system OS, please contact the author!" >&2
+    echo "无法识别系统操作系统，请联系作者！" >&2
     exit 1
 fi
-echo "The OS release is: $release"
+echo "操作系统版本：$release"
 
 arch() {
     case "$(uname -m)" in
@@ -34,11 +34,11 @@ arch() {
         armv6* | armv6) echo 'armv6' ;;
         armv5* | armv5) echo 'armv5' ;;
         s390x) echo 's390x' ;;
-        *) echo -e "${green}Unsupported CPU architecture! ${plain}" && rm -f "$(realpath "$0")" && exit 1 ;;
+        *) echo -e "${green}不支持的 CPU 架构！${plain}" && rm -f "$(realpath "$0")" && exit 1 ;;
     esac
 }
 
-echo "Arch: $(arch)"
+echo "架构：$(arch)"
 
 # Non-interactive mode: triggered explicitly via XUI_NONINTERACTIVE=1, or
 # implicitly when stdin is not a TTY (e.g. `curl ... | bash`, cloud-init).
@@ -171,14 +171,14 @@ ip_ssl_select_ipv6() {
     local -a candidates=() labels=()
     if [[ -n "$configured" ]]; then
         if ! ip_ssl_public_ipv6 "$configured"; then
-            printf 'Invalid public IPv6 in XUI_SSL_IPV6: %s\n' "$configured" >&2
+            printf 'XUI_SSL_IPV6 中填写的公网 IPv6 无效：%s\n' "$configured" >&2
             return 1
         fi
         printf '%s\n' "$configured"
         return 0
     fi
     [[ "$interactive" == 1 ]] || return 0
-    printf 'Detecting public IPv6 addresses...\n' >&2
+    printf '正在检测公网 IPv6 地址……\n' >&2
     while IFS=$'\t' read -r address row; do
         [[ -n "$address" ]] || continue
         candidates+=("$address"); labels+=("$row")
@@ -186,45 +186,45 @@ ip_ssl_select_ipv6() {
     address=''
     if ((${#candidates[@]} == 1)); then
         address="${candidates[0]}"
-        printf '\nDetected IPv6 (%s):\n%s\n' "${labels[0]}" "$address" >&2
+        printf '\n检测到 IPv6（%s）：\n%s\n' "${labels[0]}" "$address" >&2
     elif ((${#candidates[@]} > 1)); then
-        printf '\nDetected IPv6 candidates:\n' >&2
+        printf '\n检测到多个 IPv6 候选：\n' >&2
         for ((i=0;i<${#candidates[@]};i++)); do printf '%d) %s (%s)\n' "$((i+1))" "${candidates[i]}" "${labels[i]}" >&2; done
         while true; do
-            printf 'Choose a number, m for manual entry, or Enter to skip: ' >&2
+            printf '输入序号选择，m 手动输入，或回车跳过：' >&2
             IFS= read -r selection || selection=''
             [[ -n "$selection" ]] || return 0
             [[ "$selection" != m && "$selection" != M ]] || break
             if [[ "$selection" =~ ^[0-9]{1,5}$ ]] && ((10#$selection >= 1 && 10#$selection <= ${#candidates[@]})); then
                 address="${candidates[10#$selection-1]}"; break
             fi
-            printf 'Invalid selection.\n' >&2
+            printf '选择无效。\n' >&2
         done
     else
-        printf 'No suitable public IPv6 address was detected.\n' >&2
+        printf '未检测到可用的公网 IPv6 地址。\n' >&2
     fi
     if [[ -n "$address" ]]; then
         if [[ "${labels[*]}" == *temporary* ]]; then
-            printf 'Temporary IPv6 addresses can change; renewal requires this address to remain reachable.\n' >&2
+            printf '临时 IPv6 地址可能变化；续期要求该地址保持可达。\n' >&2
         fi
         while true; do
-            printf 'Include %s in the SSL certificate? [y/N]: ' "$address" >&2
+            printf '是否将 %s 纳入 SSL 证书？[y/N]：' "$address" >&2
             IFS= read -r answer || answer=''
             case "$answer" in
                 y|Y) printf '%s\n' "$address"; return 0 ;;
                 n|N|'') break ;;
-                *) printf 'Please answer y or n.\n' >&2 ;;
+                *) printf '请输入 y 或 n。\n' >&2 ;;
             esac
         done
     fi
     while true; do
-        printf 'Enter a public IPv6 address manually or press Enter to skip: ' >&2
+        printf '手动输入公网 IPv6 地址，或回车跳过：' >&2
         IFS= read -r address || address=''
         address="${address#"${address%%[![:space:]]*}"}"
         address="${address%"${address##*[![:space:]]}"}"
         [[ -n "$address" ]] || return 0
         if ip_ssl_public_ipv6 "$address"; then printf '%s\n' "$address"; return 0; fi
-        printf 'Invalid public IPv6 address. Enter one address, without a subnet or zone ID.\n' >&2
+        printf '公网 IPv6 地址无效：请输入单个地址，不要带子网前缀或区域 ID。\n' >&2
     done
 }
 
@@ -754,8 +754,8 @@ select_panel_port() {
         [[ -z "${XUI_PANEL_PORT+x}" ]] || confirm=y
     else
         while true; do
-            if ! IFS= read -rp "Would you like to customize the Panel Port settings? (If not, a random port will be applied) [y/N]: " confirm; then
-                echo 'Cannot read the panel port confirmation; aborting.' >&2
+            if ! IFS= read -rp "是否自定义面板端口？（不选将使用随机端口）[y/N]: " confirm; then
+                echo '无法读取端口确认，安装中止。' >&2
                 return 1
             fi
             confirm="${confirm#"${confirm%%[![:space:]]*}"}"
@@ -763,7 +763,7 @@ select_panel_port() {
             case "${confirm,,}" in
                 y | yes) break ;;
                 n | no | '') confirm=n; break ;;
-                *) echo 'Please answer yes or no (Enter defaults to No).' >&2 ;;
+                *) echo '请输入 yes 或 no（回车默认为否）。' >&2 ;;
             esac
         done
     fi
@@ -771,32 +771,32 @@ select_panel_port() {
     if [[ "$confirm" == n ]]; then
         for ((attempt = 0; attempt < 100; attempt++)); do
             if ! port=$(shuf -i 1024-62000 -n 1); then
-                echo 'Failed to generate a random panel port.' >&2
+                echo '生成随机面板端口失败。' >&2
                 return 1
             fi
             if port=$(normalize_panel_port "$port") && ! is_port_in_use "$port"; then
-                echo "Generated random port: $port" >&2
+                echo "已生成随机端口：$port" >&2
                 printf '%s\n' "$port"
                 return 0
             fi
         done
-        echo 'Could not find an available random panel port; aborting.' >&2
+        echo '未找到可用的随机面板端口，安装中止。' >&2
         return 1
     fi
 
     while true; do
         if [[ "$NONINTERACTIVE" == 1 ]]; then
             port="$XUI_PANEL_PORT"
-        elif ! read -rp 'Please set up the panel port: ' port; then
-            echo 'Cannot read the custom panel port; aborting.' >&2
+        elif ! read -rp '请设置面板端口：' port; then
+            echo '无法读取自定义端口，安装中止。' >&2
             return 1
         fi
         if ! port=$(normalize_panel_port "$port"); then
-            echo 'Invalid port. Enter a number between 1 and 65535.' >&2
+            echo '端口无效，请输入 1 到 65535 之间的数字。' >&2
         elif is_port_in_use "$port"; then
-            echo "Port $port is already in use. Choose another panel port." >&2
+            echo "端口 $port 已被占用，请更换面板端口。" >&2
         else
-            echo "Your Panel Port is: $port" >&2
+            echo "面板端口为：$port" >&2
             printf '%s\n' "$port"
             return 0
         fi
@@ -881,13 +881,13 @@ write_install_result() {
         printf 'XUI_DB_TYPE=%q\n' "$dbtype"
     } > "$result_file"; then
         umask "$prev_umask"
-        echo -e "${yellow}Warning: failed to write ${result_file}.${plain}" >&2
+        echo -e "${yellow}警告：写入 ${result_file} 失败。${plain}" >&2
         return 1
     fi
     umask "$prev_umask"
     chmod 600 "$result_file" 2> /dev/null
     chown root:root "$result_file" 2> /dev/null || true
-    echo -e "${green}Install result written to ${result_file} (mode 600).${plain}"
+    echo -e "${green}安装结果已写入 ${result_file}（权限 600）。${plain}"
 }
 
 # RHEL-family initdb writes pg_hba.conf host rules with ident auth, which
@@ -944,7 +944,7 @@ pg_apt_install_pgdg_server() {
         rm -f "${list}"
     done
     apt-get update >&2 || true
-    echo -e "${yellow}PostgreSQL ${PG_TARGET_MAJOR} is not available for this system; installing the distribution's PostgreSQL instead.${plain}" >&2
+    echo -e "${yellow}当前系统不提供 PostgreSQL ${PG_TARGET_MAJOR}，将改用发行版自带的 PostgreSQL。${plain}" >&2
     return 1
 }
 
@@ -970,7 +970,7 @@ pg_el_install_pgdg_server() {
         dnf -qy module reset postgresql > /dev/null 2>&1 || true
         dnf remove -y -q pgdg-redhat-repo >&2 || true
     fi
-    echo -e "${yellow}PostgreSQL ${PG_TARGET_MAJOR} is not available for this system; installing the distribution's PostgreSQL instead.${plain}" >&2
+    echo -e "${yellow}当前系统不提供 PostgreSQL ${PG_TARGET_MAJOR}，将改用发行版自带的 PostgreSQL。${plain}" >&2
     return 1
 }
 
@@ -1025,7 +1025,7 @@ install_postgres_local() {
             rc-service postgresql start >&2 || return 1
             ;;
         *)
-            echo -e "${red}Unsupported distro for automatic PostgreSQL install: ${release}${plain}" >&2
+            echo -e "${red}当前系统不支持自动安装 PostgreSQL：${release}${plain}" >&2
             return 1
             ;;
     esac
@@ -1064,7 +1064,7 @@ install_postgres_local() {
     sudo -u postgres psql -c "ALTER USER \"${pg_user}\" WITH PASSWORD '${pg_pass}';" >&2 || return 1
 
     pg_ensure_hba_password_auth "${pg_db}" \
-        || echo -e "${yellow}Warning: could not update pg_hba.conf; PostgreSQL may reject the panel's TCP login (ident auth).${plain}" >&2
+        || echo -e "${yellow}警告：无法更新 pg_hba.conf，PostgreSQL 可能拒绝面板的 TCP 登录（ident 认证）。${plain}" >&2
 
     local pg_pass_enc
     pg_pass_enc=$(printf '%s' "${pg_pass}" | sed -e 's/%/%25/g' -e 's/:/%3A/g' -e 's/@/%40/g' -e 's|/|%2F|g' -e 's/?/%3F/g' -e 's/#/%23/g')
@@ -1081,7 +1081,7 @@ PG_PORT=${pg_port}
 PG_DB=${pg_db}
 EOF
             umask "${prev_umask}"
-            echo -e "${red}Failed to write PostgreSQL credentials to ${PG_CRED_FILE}${plain}" >&2
+            echo -e "${red}无法将 PostgreSQL 凭据写入 ${PG_CRED_FILE}${plain}" >&2
             return 1
         fi
         umask "${prev_umask}"
@@ -1095,7 +1095,7 @@ ensure_pg_client() {
     if command -v pg_dump > /dev/null 2>&1 && command -v pg_restore > /dev/null 2>&1; then
         return 0
     fi
-    echo -e "${yellow}Installing PostgreSQL client tools (pg_dump/pg_restore) for in-panel backup...${plain}" >&2
+    echo -e "${yellow}正在安装面板备份所需的 PostgreSQL 客户端工具（pg_dump/pg_restore）……${plain}" >&2
     case "${release}" in
         ubuntu | debian | armbian)
             apt-get update >&2 && apt-get install -y -q postgresql-client >&2 || return 1
@@ -1127,14 +1127,14 @@ ensure_pg_client() {
 }
 
 install_acme() {
-    echo -e "${green}Installing acme.sh for SSL certificate management...${plain}"
+    echo -e "${green}正在安装 acme.sh 以管理 SSL 证书……${plain}"
     cd ~ || return 1
     curl -s https://get.acme.sh | sh > /dev/null 2>&1
     if [ $? -ne 0 ]; then
-        echo -e "${red}Failed to install acme.sh${plain}"
+        echo -e "${red}acme.sh 安装失败${plain}"
         return 1
     else
-        echo -e "${green}acme.sh installed successfully${plain}"
+        echo -e "${green}acme.sh 安装成功${plain}"
     fi
     return 0
 }
@@ -1145,13 +1145,13 @@ setup_ssl_certificate() {
     local existing_port="$3"
     local existing_webBasePath="$4"
 
-    echo -e "${green}Setting up SSL certificate...${plain}"
+    echo -e "${green}正在配置 SSL 证书……${plain}"
 
     # Check if acme.sh is installed
     if ! command -v ~/.acme.sh/acme.sh &> /dev/null; then
         install_acme
         if [ $? -ne 0 ]; then
-            echo -e "${yellow}Failed to install acme.sh, skipping SSL setup${plain}"
+            echo -e "${yellow}acme.sh 安装失败，跳过 SSL 配置${plain}"
             return 1
         fi
     fi
@@ -1161,15 +1161,15 @@ setup_ssl_certificate() {
     mkdir -p "$certPath"
 
     # Issue certificate
-    echo -e "${green}Issuing SSL certificate for ${domain}...${plain}"
-    echo -e "${yellow}Note: Port 80 must be open and accessible from the internet${plain}"
+    echo -e "${green}正在为 ${domain} 申请 SSL 证书……${plain}"
+    echo -e "${yellow}注意：80 端口必须放行且可从公网访问${plain}"
 
     ~/.acme.sh/acme.sh --set-default-ca --server letsencrypt --force > /dev/null 2>&1
     ~/.acme.sh/acme.sh --issue -d ${domain} $(acme_listen_flag) --standalone --httpport 80 --force
 
     if [ $? -ne 0 ]; then
-        echo -e "${yellow}Failed to issue certificate for ${domain}${plain}"
-        echo -e "${yellow}Please ensure port 80 is open and try again later with: x-ui${plain}"
+        echo -e "${yellow}为 ${domain} 申请证书失败${plain}"
+        echo -e "${yellow}请确保 80 端口已放行，之后可用 x-ui 命令重试${plain}"
         rm -rf ~/.acme.sh/${domain} ~/.acme.sh/${domain}_ecc 2> /dev/null
         rm -rf "$certPath" 2> /dev/null
         return 1
@@ -1182,7 +1182,7 @@ setup_ssl_certificate() {
         --reloadcmd "systemctl restart x-ui" > /dev/null 2>&1
 
     if [ $? -ne 0 ]; then
-        echo -e "${yellow}Failed to install certificate${plain}"
+        echo -e "${yellow}证书安装失败${plain}"
         return 1
     fi
 
@@ -1198,10 +1198,10 @@ setup_ssl_certificate() {
 
     if [[ -f "$webCertFile" && -f "$webKeyFile" ]]; then
         ${xui_folder}/x-ui cert -webCert "$webCertFile" -webCertKey "$webKeyFile" > /dev/null 2>&1
-        echo -e "${green}SSL certificate installed and configured successfully!${plain}"
+        echo -e "${green}SSL 证书已安装并配置成功！${plain}"
         return 0
     else
-        echo -e "${yellow}Certificate files not found${plain}"
+        echo -e "${yellow}未找到证书文件${plain}"
         return 1
     fi
 }
@@ -1217,15 +1217,15 @@ setup_ip_certificate() {
         return 1
     fi
 
-    echo -e "${green}Setting up Let's Encrypt IP certificate (shortlived profile)...${plain}"
-    echo -e "${yellow}Note: IP certificates are valid for ~6 days and will auto-renew.${plain}"
-    echo -e "${yellow}Default listener is port 80. If you choose another port, ensure external port 80 forwards to it.${plain}"
+    echo -e "${green}正在配置 Let's Encrypt IP 证书（短期有效配置）……${plain}"
+    echo -e "${yellow}注意：IP 证书有效期约 6 天，会自动续期。${plain}"
+    echo -e "${yellow}默认监听 80 端口；若选择其他端口，请确保外部 80 端口转发到该端口。${plain}"
 
     # Check for acme.sh
     if ! command -v ~/.acme.sh/acme.sh &> /dev/null; then
         install_acme
         if [ $? -ne 0 ]; then
-            echo -e "${red}Failed to install acme.sh${plain}"
+            echo -e "${red}acme.sh 安装失败${plain}"
             return 1
         fi
     fi
@@ -1234,41 +1234,41 @@ setup_ip_certificate() {
 
     # Choose port for HTTP-01 listener (default 80, prompt override)
     local WebPort=""
-    prompt_or_default WebPort "Port to use for ACME HTTP-01 listener (default 80): " "80" XUI_ACME_HTTP_PORT
+    prompt_or_default WebPort "ACME HTTP-01 监听端口（默认 80）：" "80" XUI_ACME_HTTP_PORT
     WebPort="${WebPort:-80}"
     if ! [[ "${WebPort}" =~ ^[0-9]+$ ]] || ((WebPort < 1 || WebPort > 65535)); then
-        echo -e "${red}Invalid port provided. Falling back to 80.${plain}"
+        echo -e "${red}端口无效，回退到 80。${plain}"
         WebPort=80
     fi
-    echo -e "${green}Using port ${WebPort} for standalone validation.${plain}"
+    echo -e "${green}独立校验将使用端口 ${WebPort}。${plain}"
     if [[ "${WebPort}" -ne 80 ]]; then
-        echo -e "${yellow}Reminder: Let's Encrypt still connects on port 80; forward external port 80 to ${WebPort}.${plain}"
+        echo -e "${yellow}提醒：Let's Encrypt 仍通过 80 端口连接，请将外部 80 端口转发到 ${WebPort}。${plain}"
     fi
 
     # Ensure chosen port is available
     while true; do
         if is_port_in_use "${WebPort}"; then
-            echo -e "${yellow}Port ${WebPort} is in use.${plain}"
+            echo -e "${yellow}端口 ${WebPort} 已被占用。${plain}"
 
             local alt_port=""
             if [[ "$NONINTERACTIVE" == "1" ]]; then
-                echo -e "${red}Port ${WebPort} is busy; cannot proceed in non-interactive mode.${plain}"
+                echo -e "${red}端口 ${WebPort} 忙，非交互模式无法继续。${plain}"
                 return 1
             fi
-            read -rp "Enter another port for acme.sh standalone listener (leave empty to abort): " alt_port
+            read -rp "输入另一个 acme.sh 独立监听端口（留空则中止）：" alt_port
             alt_port="${alt_port// /}"
             if [[ -z "${alt_port}" ]]; then
-                echo -e "${red}Port ${WebPort} is busy; cannot proceed.${plain}"
+                echo -e "${red}端口 ${WebPort} 忙，无法继续。${plain}"
                 return 1
             fi
             if ! [[ "${alt_port}" =~ ^[0-9]+$ ]] || ((alt_port < 1 || alt_port > 65535)); then
-                echo -e "${red}Invalid port provided.${plain}"
+                echo -e "${red}端口无效。${plain}"
                 return 1
             fi
             WebPort="${alt_port}"
             continue
         else
-            echo -e "${green}Port ${WebPort} is free and ready for standalone validation.${plain}"
+            echo -e "${green}端口 ${WebPort} 空闲，可用于独立校验。${plain}"
             break
         fi
     done
@@ -1276,12 +1276,12 @@ setup_ip_certificate() {
     ip_ssl_enable_openrc_cron "$release" || return 1
     if [[ -n "${XUI_ACME_EMAIL:-}" ]]; then
         ~/.acme.sh/acme.sh --register-account --server letsencrypt -m "${XUI_ACME_EMAIL}" \
-            || echo -e "${yellow}Could not register ${XUI_ACME_EMAIL} with Let's Encrypt; continuing without it.${plain}"
+            || echo -e "${yellow}未能将 ${XUI_ACME_EMAIL} 注册到 Let's Encrypt，将跳过邮箱继续。${plain}"
     fi
     if ! ip_ssl_issue_and_install "$HOME/.acme.sh/acme.sh" "$ipv4" "$ipv6" "$WebPort" "$certDir" "$reloadCmd"; then
         return 1
     fi
-    echo -e "${green}Certificate files installed and verified successfully${plain}"
+    echo -e "${green}证书文件已安装并校验通过${plain}"
     ~/.acme.sh/acme.sh --upgrade --auto-upgrade > /dev/null 2>&1
 
     # Configure panel to use the certificate
@@ -1313,10 +1313,10 @@ ssl_cert_issue() {
         cd ~ || return 1
         curl -s https://get.acme.sh | sh
         if [ $? -ne 0 ]; then
-            echo -e "${red}Failed to install acme.sh${plain}"
+            echo -e "${red}acme.sh 安装失败${plain}"
             return 1
         else
-            echo -e "${green}acme.sh installed successfully${plain}"
+            echo -e "${green}acme.sh 安装成功${plain}"
         fi
     fi
 
@@ -1330,23 +1330,23 @@ ssl_cert_issue() {
         fi
     else
         while true; do
-            read -rp "Please enter your domain name: " domain
+            read -rp "请输入域名：" domain
             domain="${domain// /}" # Trim whitespace
 
             if [[ -z "$domain" ]]; then
-                echo -e "${red}Domain name cannot be empty. Please try again.${plain}"
+                echo -e "${red}域名不能为空，请重试。${plain}"
                 continue
             fi
 
             if ! is_domain "$domain"; then
-                echo -e "${red}Invalid domain format: ${domain}. Please enter a valid domain name.${plain}"
+                echo -e "${red}域名格式无效：${domain}，请输入有效域名。${plain}"
                 continue
             fi
 
             break
         done
     fi
-    echo -e "${green}Your domain is: ${domain}, checking it...${plain}"
+    echo -e "${green}域名：${domain}，正在检查……${plain}"
     SSL_ISSUED_DOMAIN="${domain}"
 
     # detect existing certificate and reuse it only if its files are actually
@@ -1365,15 +1365,15 @@ ssl_cert_issue() {
         if [[ -n "${acmeCertDir}" ]]; then
             cert_exists=1
             local certInfo=$(~/.acme.sh/acme.sh --list 2> /dev/null | grep -F "${domain}")
-            echo -e "${yellow}Existing certificate found for ${domain}, will reuse it.${plain}"
+            echo -e "${yellow}已找到 ${domain} 的现有证书，将复用。${plain}"
             [[ -n "${certInfo}" ]] && echo "$certInfo"
         else
-            echo -e "${yellow}Found incomplete acme.sh state for ${domain} (no valid certificate files); cleaning it up and re-issuing.${plain}"
+            echo -e "${yellow}检测到 ${domain} 的 acme.sh 状态不完整（无有效证书文件），将清理后重新申请。${plain}"
             rm -rf ~/.acme.sh/${domain} ~/.acme.sh/${domain}_ecc
         fi
     fi
     if [[ ${cert_exists} -eq 0 ]]; then
-        echo -e "${green}Your domain is ready for issuing certificates now...${plain}"
+        echo -e "${green}域名已就绪，现在可以申请证书……${plain}"
     fi
 
     # create a directory for the certificate
@@ -1387,17 +1387,17 @@ ssl_cert_issue() {
 
     # get the port number for the standalone server
     local WebPort=80
-    prompt_or_default WebPort "Please choose which port to use (default is 80): " "80" XUI_ACME_HTTP_PORT
+    prompt_or_default WebPort "请选择使用的端口（默认 80）：" "80" XUI_ACME_HTTP_PORT
     if [[ -z ${WebPort} ]]; then
         WebPort=80
     elif [[ ! ${WebPort} =~ ^[1-9][0-9]*$ || ${WebPort} -gt 65535 ]]; then
-        echo -e "${yellow}Your input ${WebPort} is invalid, will use default port 80.${plain}"
+        echo -e "${yellow}输入 ${WebPort} 无效，将使用默认端口 80。${plain}"
         WebPort=80
     fi
-    echo -e "${green}Will use port: ${WebPort} to issue certificates. Please make sure this port is open.${plain}"
+    echo -e "${green}将使用端口 ${WebPort} 申请证书，请确保该端口已放行。${plain}"
 
     # Stop panel temporarily
-    echo -e "${yellow}Stopping panel temporarily...${plain}"
+    echo -e "${yellow}正在临时停止面板……${plain}"
     systemctl stop x-ui 2> /dev/null || rc-service x-ui stop 2> /dev/null
 
     if [[ ${cert_exists} -eq 0 ]]; then
@@ -1419,30 +1419,30 @@ ssl_cert_issue() {
 
     # Setup reload command
     reloadCmd="systemctl restart x-ui || rc-service x-ui restart"
-    echo -e "${green}Default --reloadcmd for ACME is: ${yellow}systemctl restart x-ui || rc-service x-ui restart${plain}"
-    echo -e "${green}This command will run on every certificate issue and renew.${plain}"
+    echo -e "${green}ACME 默认 --reloadcmd 为：${yellow}systemctl restart x-ui || rc-service x-ui restart${plain}"
+    echo -e "${green}该命令将在每次申请和续期证书时执行。${plain}"
     if [[ "$NONINTERACTIVE" == "1" ]]; then
         setReloadcmd="n"
     else
-        read -rp "Would you like to modify --reloadcmd for ACME? (y/n): " setReloadcmd
+        read -rp "是否修改 ACME 的 --reloadcmd？(y/n)：" setReloadcmd
     fi
     if [[ "$setReloadcmd" == "y" || "$setReloadcmd" == "Y" ]]; then
-        echo -e "\n${green}\t1.${plain} Preset: systemctl reload nginx ; systemctl restart x-ui"
-        echo -e "${green}\t2.${plain} Input your own command"
-        echo -e "${green}\t0.${plain} Keep default reloadcmd"
-        read -rp "Choose an option: " choice
+        echo -e "\n${green}\t1.${plain} 预设：systemctl reload nginx ; systemctl restart x-ui"
+        echo -e "${green}\t2.${plain} 输入自定义命令"
+        echo -e "${green}\t0.${plain} 保留默认 reloadcmd"
+        read -rp "请选择选项：" choice
         case "$choice" in
             1)
-                echo -e "${green}Reloadcmd is: systemctl reload nginx ; systemctl restart x-ui${plain}"
+                echo -e "${green}reloadcmd 为：systemctl reload nginx ; systemctl restart x-ui${plain}"
                 reloadCmd="systemctl reload nginx ; systemctl restart x-ui"
                 ;;
             2)
-                echo -e "${yellow}It's recommended to put x-ui restart at the end${plain}"
-                read -rp "Please enter your custom reloadcmd: " reloadCmd
-                echo -e "${green}Reloadcmd is: ${reloadCmd}${plain}"
+                echo -e "${yellow}建议把 x-ui 重启放在命令末尾${plain}"
+                read -rp "请输入自定义 reloadcmd：" reloadCmd
+                echo -e "${green}reloadcmd 为：${reloadCmd}${plain}"
                 ;;
             *)
-                echo -e "${green}Keeping default reloadcmd${plain}"
+                echo -e "${green}保留默认 reloadcmd${plain}"
                 ;;
         esac
     fi
@@ -1461,9 +1461,9 @@ ssl_cert_issue() {
     fi
 
     if [[ -f "/root/cert/${domain}/privkey.pem" && -f "/root/cert/${domain}/fullchain.pem" && (${installRc} -eq 0 || ${installWroteFiles} -eq 1) ]]; then
-        echo -e "${green}Installing certificate succeeded, enabling auto renew...${plain}"
+        echo -e "${green}证书安装成功，正在启用自动续期……${plain}"
     else
-        echo -e "${red}Installing certificate failed, exiting.${plain}"
+        echo -e "${red}证书安装失败，退出。${plain}"
         if [[ ${cert_exists} -eq 0 ]]; then
             rm -rf ~/.acme.sh/${domain} ~/.acme.sh/${domain}_ecc
         fi
@@ -1474,13 +1474,13 @@ ssl_cert_issue() {
     # enable auto-renew
     ~/.acme.sh/acme.sh --upgrade --auto-upgrade
     if [ $? -ne 0 ]; then
-        echo -e "${yellow}Auto renew setup had issues, certificate details:${plain}"
+        echo -e "${yellow}自动续期配置出现问题，证书详情：${plain}"
         ls -lah /root/cert/${domain}/
         # Secure permissions: private key readable only by owner
         chmod 600 $certPath/privkey.pem 2> /dev/null
         chmod 644 $certPath/fullchain.pem 2> /dev/null
     else
-        echo -e "${green}Auto renew succeeded, certificate details:${plain}"
+        echo -e "${green}自动续期配置成功，证书详情：${plain}"
         ls -lah /root/cert/${domain}/
         # Secure permissions: private key readable only by owner
         chmod 600 $certPath/privkey.pem 2> /dev/null
@@ -1494,7 +1494,7 @@ ssl_cert_issue() {
     if [[ "$NONINTERACTIVE" == "1" ]]; then
         setPanel="y"
     else
-        read -rp "Would you like to set this certificate for the panel? (y/n): " setPanel
+        read -rp "是否将此证书应用到面板？(y/n)：" setPanel
     fi
     if [[ "$setPanel" == "y" || "$setPanel" == "Y" ]]; then
         local webCertFile="/root/cert/${domain}/fullchain.pem"
@@ -1529,13 +1529,13 @@ prompt_and_setup_ssl() {
     local ssl_choice=""
     SSL_SCHEME="https"
 
-    echo -e "${yellow}Choose SSL certificate setup method:${plain}"
-    echo -e "${green}1.${plain} Let's Encrypt for Domain (90-day validity, auto-renews)"
-    echo -e "${green}2.${plain} Let's Encrypt for IP Address (6-day validity, auto-renews)"
-    echo -e "${green}3.${plain} Custom SSL Certificate (Path to existing files)"
-    echo -e "${green}4.${plain} Skip SSL (advanced — behind reverse proxy / SSH tunnel only)"
-    echo -e "${blue}Note:${plain} Options 1 & 2 require port 80 open. Option 3 requires manual paths."
-    echo -e "${blue}Note:${plain} Option 4 serves the panel over plain HTTP — only safe behind nginx/Caddy or an SSH tunnel."
+    echo -e "${yellow}请选择 SSL 证书配置方式：${plain}"
+    echo -e "${green}1.${plain} Let's Encrypt 域名证书（90 天有效，自动续期）"
+    echo -e "${green}2.${plain} Let's Encrypt IP 证书（6 天有效，自动续期）"
+    echo -e "${green}3.${plain} 自定义 SSL 证书（已有文件路径）"
+    echo -e "${green}4.${plain} 跳过 SSL（高级 —— 仅用于反向代理 / SSH 隧道）"
+    echo -e "${blue}注意：${plain}选项 1、2 需要开放 80 端口；选项 3 需手动填写路径。"
+    echo -e "${blue}注意：${plain}选项 4 面板将以纯 HTTP 提供服务，仅在 nginx/Caddy 反向代理或 SSH 隧道后才安全。"
     if [[ "$NONINTERACTIVE" == "1" ]]; then
         case "${XUI_SSL_MODE:-none}" in
             domain) ssl_choice="1" ;;
@@ -1547,7 +1547,7 @@ prompt_and_setup_ssl() {
                 ;;
         esac
     else
-        read -rp "Choose an option (default 2 for IP): " ssl_choice
+        read -rp "请选择选项（默认 2，IP 证书）：" ssl_choice
         ssl_choice="${ssl_choice// /}" # Trim whitespace
 
         # Default to 2 (IP cert) if input is empty or invalid (not 1, 3 or 4)
@@ -1586,14 +1586,14 @@ prompt_and_setup_ssl() {
             # routing / multi-WAN the echo services can return a transit address.
             if [[ "$NONINTERACTIVE" != "1" ]]; then
                 local ip_confirm=""
-                read -rp "Is ${server_ip} the correct incoming public IPv4 address for this server? [Default y]: " ip_confirm
+                read -rp "${server_ip} 是否为本服务器正确的入站公网 IPv4 地址？[默认 y]：" ip_confirm
                 if [[ -n "$ip_confirm" && "$ip_confirm" != "y" && "$ip_confirm" != "Y" ]]; then
                     server_ip=""
                     while [[ -z "$server_ip" ]]; do
-                        read -rp "Please enter your server's public IPv4 address: " server_ip
+                        read -rp "请输入服务器的公网 IPv4 地址：" server_ip
                         server_ip="${server_ip// /}"
                     if ! ip_ssl_ipv4 "$server_ip"; then
-                            echo -e "${red}Invalid IPv4 address. Please try again.${plain}"
+                            echo -e "${red}IPv4 地址无效，请重试。${plain}"
                             server_ip=""
                         fi
                     done
@@ -1627,46 +1627,46 @@ prompt_and_setup_ssl() {
             ;;
         3)
             # User chose Custom Paths (User Provided) option
-            echo -e "${green}Using custom existing certificate...${plain}"
+            echo -e "${green}使用已有的自定义证书……${plain}"
             local custom_cert=""
             local custom_key=""
             local custom_domain=""
 
             # 3.1 Request Domain to compose Panel URL later
-            read -rp "Please enter domain name certificate issued for: " custom_domain
+            read -rp "请输入证书对应的域名：" custom_domain
             custom_domain="${custom_domain// /}" # Remove spaces
 
             # 3.2 Loop for Certificate Path
             while true; do
-                read -rp "Input certificate path (keywords: .crt / fullchain): " custom_cert
+                read -rp "输入证书路径（关键词：.crt / fullchain）：" custom_cert
                 # Strip quotes if present
                 custom_cert=$(echo "$custom_cert" | tr -d '"' | tr -d "'")
 
                 if [[ -f "$custom_cert" && -r "$custom_cert" && -s "$custom_cert" ]]; then
                     break
                 elif [[ ! -f "$custom_cert" ]]; then
-                    echo -e "${red}Error: File does not exist! Try again.${plain}"
+                    echo -e "${red}错误：文件不存在，请重试。${plain}"
                 elif [[ ! -r "$custom_cert" ]]; then
-                    echo -e "${red}Error: File exists but is not readable (check permissions)!${plain}"
+                    echo -e "${red}错误：文件存在但不可读（请检查权限）！${plain}"
                 else
-                    echo -e "${red}Error: File is empty!${plain}"
+                    echo -e "${red}错误：文件为空！${plain}"
                 fi
             done
 
             # 3.3 Loop for Private Key Path
             while true; do
-                read -rp "Input private key path (keywords: .key / privatekey): " custom_key
+                read -rp "输入私钥路径（关键词：.key / privatekey）：" custom_key
                 # Strip quotes if present
                 custom_key=$(echo "$custom_key" | tr -d '"' | tr -d "'")
 
                 if [[ -f "$custom_key" && -r "$custom_key" && -s "$custom_key" ]]; then
                     break
                 elif [[ ! -f "$custom_key" ]]; then
-                    echo -e "${red}Error: File does not exist! Try again.${plain}"
+                    echo -e "${red}错误：文件不存在，请重试。${plain}"
                 elif [[ ! -r "$custom_key" ]]; then
-                    echo -e "${red}Error: File exists but is not readable (check permissions)!${plain}"
+                    echo -e "${red}错误：文件存在但不可读（请检查权限）！${plain}"
                 else
-                    echo -e "${red}Error: File is empty!${plain}"
+                    echo -e "${red}错误：文件为空！${plain}"
                 fi
             done
 
@@ -1687,11 +1687,11 @@ prompt_and_setup_ssl() {
             ;;
         4)
             echo ""
-            echo -e "${red}⚠ Panel will be installed WITHOUT SSL/TLS.${plain}"
-            echo -e "${yellow}Login credentials and cookies will travel as plain HTTP.${plain}"
-            echo -e "${yellow}Only safe when:${plain}"
-            echo -e "${yellow}  • A reverse proxy (nginx, Caddy, Traefik) terminates TLS for you, or${plain}"
-            echo -e "${yellow}  • You access the panel exclusively via SSH tunnel${plain}"
+            echo -e "${red}⚠ 面板将不安装 SSL/TLS。${plain}"
+            echo -e "${yellow}登录凭据和 Cookie 将以纯 HTTP 传输。${plain}"
+            echo -e "${yellow}仅在以下情况才安全：${plain}"
+            echo -e "${yellow}  • 由反向代理（nginx、Caddy、Traefik）为你终止 TLS，或${plain}"
+            echo -e "${yellow}  • 仅通过 SSH 隧道访问面板${plain}"
             echo ""
 
             SSL_SCHEME="http"
@@ -1702,19 +1702,19 @@ prompt_and_setup_ssl() {
                 # Cloud images must stay reachable on their public interface.
                 bind_local="n"
             else
-                read -rp "Bind the panel to 127.0.0.1 only? (recommended — forces SSH tunnel / reverse-proxy access) [y/N]: " bind_local
+                read -rp "是否仅将面板绑定到 127.0.0.1？（推荐 —— 强制走 SSH 隧道 / 反向代理访问）[y/N]：" bind_local
             fi
             if [[ "$bind_local" == "y" || "$bind_local" == "Y" ]]; then
                 ${xui_folder}/x-ui setting -listenIP "127.0.0.1" > /dev/null 2>&1
                 SSL_HOST="127.0.0.1"
-                echo -e "${green}✓ Panel bound to 127.0.0.1 only. It is now unreachable from the public internet.${plain}"
+                echo -e "${green}✓ 面板已仅绑定到 127.0.0.1，公网将无法直接访问。${plain}"
                 echo ""
-                echo -e "${green}SSH Port Forwarding — open the panel from your local machine via:${plain}"
-                echo -e "  Standard SSH command:"
+                echo -e "${green}SSH 端口转发 —— 在本地机器通过以下命令打开面板：${plain}"
+                echo -e "  标准 SSH 命令："
                 echo -e "  ${yellow}ssh -L 2222:127.0.0.1:${panel_port} root@${server_ip}${plain}"
-                echo -e "  If using an SSH key:"
+                echo -e "  使用 SSH 密钥时："
                 echo -e "  ${yellow}ssh -i <sshkeypath> -L 2222:127.0.0.1:${panel_port} root@${server_ip}${plain}"
-                echo -e "  Then open in your browser:"
+                echo -e "  然后在浏览器打开："
                 echo -e "  ${yellow}http://localhost:2222/${web_base_path}${plain}"
                 echo ""
                 echo -e "${yellow}Alternative: point a reverse proxy (nginx/Caddy) at 127.0.0.1:${panel_port} and let it terminate TLS.${plain}"
@@ -1799,10 +1799,10 @@ config_after_install() {
             local db_label="SQLite (/etc/x-ui/x-ui.db)"
             echo ""
             echo -e "${green}═══════════════════════════════════════════${plain}"
-            echo -e "${green}     Database Selection                    ${plain}"
+            echo -e "${green}     数据库选择${plain}"
             echo -e "${green}═══════════════════════════════════════════${plain}"
-            echo -e "  1) SQLite     (default — recommended for < 500 clients)"
-            echo -e "  2) PostgreSQL (recommended for high client counts / many nodes)"
+            echo -e "  1) SQLite     （默认 —— 推荐用于少于 500 个客户端）"
+            echo -e "  2) PostgreSQL （推荐用于大量客户端 / 多节点）"
             if [[ "$NONINTERACTIVE" == "1" ]]; then
                 if [[ "${XUI_DB_TYPE:-sqlite}" == "postgres" ]]; then
                     db_choice="2"
@@ -1810,7 +1810,7 @@ config_after_install() {
                     db_choice="1"
                 fi
             else
-                read -rp "Choose [1]: " db_choice
+                read -rp "请选择 [1]：" db_choice
                 db_choice="${db_choice:-1}"
             fi
             if [[ "$db_choice" == "2" ]]; then
@@ -1846,18 +1846,18 @@ config_after_install() {
                         exit 1
                     fi
                     echo ""
-                    echo -e "  1) Install PostgreSQL locally and create a dedicated user/db (recommended)"
-                    echo -e "  2) Use an existing PostgreSQL server (enter DSN)"
-                    read -rp "Choose [1]: " pg_mode
+                    echo -e "  1) 本地安装 PostgreSQL 并创建专用用户/数据库（推荐）"
+                    echo -e "  2) 使用已有 PostgreSQL 服务器（输入 DSN）"
+                    read -rp "请选择 [1]：" pg_mode
                     pg_mode="${pg_mode:-1}"
                     if [[ "$pg_mode" == "2" ]]; then
                         while [[ -z "$xui_dsn" ]]; do
-                            read -rp "Enter PostgreSQL DSN (postgres://user:pass@host:port/dbname?sslmode=disable): " xui_dsn
+                            read -rp "输入 PostgreSQL DSN（postgres://user:pass@host:port/dbname?sslmode=disable）：" xui_dsn
                             xui_dsn="${xui_dsn// /}"
                         done
                         db_label="PostgreSQL (external)"
                     else
-                        echo -e "${yellow}Installing PostgreSQL — this may take a moment...${plain}"
+                        echo -e "${yellow}正在安装 PostgreSQL，请稍候……${plain}"
                         local pg_cred_file
                         pg_cred_file=$(mktemp 2> /dev/null) || pg_cred_file=$(mktemp -t x-ui-pg-creds.XXXXXXXX)
                         if [[ -z "${pg_cred_file}" ]]; then
@@ -1876,17 +1876,17 @@ config_after_install() {
                         else
                             rm -f "${pg_cred_file}"
                             echo ""
-                            echo -e "${red}PostgreSQL installation failed.${plain}"
-                            echo -e "  1) Retry local install"
-                            echo -e "  2) Enter an external DSN instead"
-                            echo -e "  3) Abort install"
-                            echo -e "  4) Fall back to SQLite"
-                            read -rp "Choose [1]: " pg_fail
+                            echo -e "${red}PostgreSQL 安装失败。${plain}"
+                            echo -e "  1) 重试本地安装"
+                            echo -e "  2) 改为输入外部 DSN"
+                            echo -e "  3) 中止安装"
+                            echo -e "  4) 回退到 SQLite"
+                            read -rp "请选择 [1]：" pg_fail
                             pg_fail="${pg_fail:-1}"
                             case "$pg_fail" in
                                 2) pg_mode="2" ;;
                                 3)
-                                    echo -e "${red}Install aborted.${plain}"
+                                    echo -e "${red}安装已中止。${plain}"
                                     exit 1
                                     ;;
                                 4)
@@ -1946,49 +1946,49 @@ EOF
             # Display final credentials and access information
             echo ""
             echo -e "${green}═══════════════════════════════════════════${plain}"
-            echo -e "${green}     Panel Installation Complete!         ${plain}"
+            echo -e "${green}     面板安装完成！${plain}"
             echo -e "${green}═══════════════════════════════════════════${plain}"
-            echo -e "${green}Username:    ${config_username}${plain}"
-            echo -e "${green}Password:    ${config_password}${plain}"
-            echo -e "${green}Port:        ${config_port}${plain}"
-            echo -e "${green}WebBasePath: ${config_webBasePath}${plain}"
-            echo -e "${green}Database:    ${db_label}${plain}"
-            echo -e "${green}Access URL:  ${SSL_SCHEME}://${SSL_HOST}:${config_port}/${config_webBasePath}${plain}"
-            echo -e "${green}API Token:   ${config_apiToken}${plain}"
+            echo -e "${green}用户名：    ${config_username}${plain}"
+            echo -e "${green}密码：      ${config_password}${plain}"
+            echo -e "${green}端口：      ${config_port}${plain}"
+            echo -e "${green}Web 路径：  ${config_webBasePath}${plain}"
+            echo -e "${green}数据库：    ${db_label}${plain}"
+            echo -e "${green}访问地址：  ${SSL_SCHEME}://${SSL_HOST}:${config_port}/${config_webBasePath}${plain}"
+            echo -e "${green}API 令牌：  ${config_apiToken}${plain}"
             echo -e "${green}═══════════════════════════════════════════${plain}"
-            echo -e "${yellow}⚠ IMPORTANT: Save these credentials securely!${plain}"
+            echo -e "${yellow}⚠ 重要：请妥善保存以上凭据！${plain}"
             if [[ "$SSL_SCHEME" == "https" ]]; then
-                echo -e "${yellow}⚠ SSL Certificate: Enabled and configured${plain}"
+                echo -e "${yellow}⚠ SSL 证书：已启用并配置${plain}"
             else
-                echo -e "${yellow}⚠ SSL Certificate: Skipped — panel is HTTP-only. Use a reverse proxy or SSH tunnel.${plain}"
+                echo -e "${yellow}⚠ SSL 证书：已跳过 —— 面板仅使用 HTTP，请使用反向代理或 SSH 隧道。${plain}"
             fi
 
             if [[ "$db_choice" == "2" ]]; then
                 echo ""
-                echo -e "${green}PostgreSQL backup & restore is built into the panel:${plain}"
-                echo -e "  ${blue}${SSL_SCHEME}://${SSL_HOST}:${config_port}/${config_webBasePath}${plain} → Backup & Restore"
-                echo -e "${yellow}  Back Up downloads a pg_dump .dump file; Restore reloads it via pg_restore.${plain}"
+                echo -e "${green}PostgreSQL 备份与恢复已内置到面板：${plain}"
+                echo -e "  ${blue}${SSL_SCHEME}://${SSL_HOST}:${config_port}/${config_webBasePath}${plain} → 备份与恢复"
+                echo -e "${yellow}  备份会下载 pg_dump 的 .dump 文件；恢复通过 pg_restore 载入。${plain}"
             fi
 
             if [[ "$db_choice" == "2" && "$pg_local_installed" == "1" ]]; then
                 echo ""
                 echo -e "${green}═══════════════════════════════════════════${plain}"
-                echo -e "${green}     PostgreSQL Credentials               ${plain}"
+                echo -e "${green}     PostgreSQL 凭据${plain}"
                 echo -e "${green}═══════════════════════════════════════════${plain}"
-                echo -e "${green}DB Name:    ${PG_DB}${plain}"
-                echo -e "${green}Username:   ${PG_USER}${plain}"
-                echo -e "${green}Password:   ${PG_PASS}${plain}"
-                echo -e "${green}Host:       ${PG_HOST}${plain}"
-                echo -e "${green}Port:       ${PG_PORT}${plain}"
-                echo -e "${green}DSN:        ${xui_dsn}${plain}"
-                echo -e "${green}Env file:   ${xui_env_file}${plain}"
+                echo -e "${green}数据库名：  ${PG_DB}${plain}"
+                echo -e "${green}用户名：    ${PG_USER}${plain}"
+                echo -e "${green}密码：      ${PG_PASS}${plain}"
+                echo -e "${green}主机：      ${PG_HOST}${plain}"
+                echo -e "${green}端口：      ${PG_PORT}${plain}"
+                echo -e "${green}DSN：       ${xui_dsn}${plain}"
+                echo -e "${green}环境变量文件：${xui_env_file}${plain}"
                 echo -e "${green}-------------------------------------------${plain}"
-                echo -e "${green}Connect from this server:${plain}"
-                echo -e "  ${blue}sudo -u postgres psql -d ${PG_DB}${plain}      (as the postgres superuser)"
+                echo -e "${green}从本机连接：${plain}"
+                echo -e "  ${blue}sudo -u postgres psql -d ${PG_DB}${plain}      （以 postgres 超级用户身份）"
                 echo -e "  ${blue}PGPASSWORD='${PG_PASS}' psql -h ${PG_HOST} -p ${PG_PORT} -U ${PG_USER} -d ${PG_DB}${plain}"
                 echo -e "${green}═══════════════════════════════════════════${plain}"
-                echo -e "${yellow}⚠ The panel reads these credentials from ${xui_env_file}.${plain}"
-                echo -e "${yellow}⚠ Save the password — it is not stored anywhere else in plain text.${plain}"
+                echo -e "${yellow}⚠ 面板从 ${xui_env_file} 读取这些凭据。${plain}"
+                echo -e "${yellow}⚠ 请保存密码 —— 其他地方不会以明文保存。${plain}"
                 unset PG_USER PG_PASS PG_HOST PG_PORT PG_DB
             fi
 
@@ -2001,23 +2001,23 @@ EOF
                 "${config_webBasePath}" "${SSL_SCHEME}" "${SSL_HOST}" "${config_apiToken}" "${db_type_out}"
         else
             local config_webBasePath=$(gen_random_string 18)
-            echo -e "${yellow}WebBasePath is missing or set to root. Generating a new one...${plain}"
+            echo -e "${yellow}Web 路径缺失或为根路径，正在生成新路径……${plain}"
             ${xui_folder}/x-ui setting -webBasePath "${config_webBasePath}"
-            echo -e "${green}New WebBasePath: ${config_webBasePath}${plain}"
+            echo -e "${green}新 Web 路径：${config_webBasePath}${plain}"
 
             # If the panel is already installed but no certificate is configured, prompt for SSL now
             if [[ -z "${existing_cert}" ]]; then
                 echo ""
                 echo -e "${green}═══════════════════════════════════════════${plain}"
-                echo -e "${green}     SSL Certificate Setup (RECOMMENDED)   ${plain}"
+                echo -e "${green}     SSL 证书配置（推荐）${plain}"
                 echo -e "${green}═══════════════════════════════════════════${plain}"
-                echo -e "${yellow}Let's Encrypt now supports both domains and IP addresses!${plain}"
+                echo -e "${yellow}Let's Encrypt 现已支持域名和 IP 地址！${plain}"
                 echo ""
                 prompt_and_setup_ssl "${existing_port}" "${config_webBasePath}" "${server_ip}"
-                echo -e "${green}Access URL:  ${SSL_SCHEME}://${SSL_HOST}:${existing_port}/${config_webBasePath}${plain}"
+                echo -e "${green}访问地址：  ${SSL_SCHEME}://${SSL_HOST}:${existing_port}/${config_webBasePath}${plain}"
             else
                 # If a cert already exists, just show the access URL
-                echo -e "${green}Access URL: https://${server_ip}:${existing_port}/${config_webBasePath}${plain}"
+                echo -e "${green}访问地址：https://${server_ip}:${existing_port}/${config_webBasePath}${plain}"
             fi
         fi
     else
@@ -2025,12 +2025,12 @@ EOF
             local config_username="${XUI_USERNAME:-$(gen_random_string 10)}"
             local config_password="${XUI_PASSWORD:-$(gen_random_string 10)}"
 
-            echo -e "${yellow}Default credentials detected. Security update required...${plain}"
+            echo -e "${yellow}检测到默认凭据，需要进行安全更新……${plain}"
             ${xui_folder}/x-ui setting -username "${config_username}" -password "${config_password}"
-            echo -e "Generated new random login credentials:"
+            echo -e "已生成新的随机登录凭据："
             echo -e "###############################################"
-            echo -e "${green}Username: ${config_username}${plain}"
-            echo -e "${green}Password: ${config_password}${plain}"
+            echo -e "${green}用户名：${config_username}${plain}"
+            echo -e "${green}密码：  ${config_password}${plain}"
             echo -e "###############################################"
 
             # Persist a machine-parseable credentials file for cloud-init / MOTD.
@@ -2041,7 +2041,7 @@ EOF
             write_install_result "${config_username}" "${config_password}" "${existing_port}" \
                 "${existing_webBasePath}" "${SSL_SCHEME}" "${SSL_HOST}" "${config_apiToken}" "${XUI_DB_TYPE:-sqlite}"
         else
-            echo -e "${green}Username, Password, and WebBasePath are properly set.${plain}"
+            echo -e "${green}用户名、密码和 Web 路径均已正确设置。${plain}"
         fi
 
         # Existing install: if no cert configured, prompt user for SSL setup
@@ -2651,28 +2651,28 @@ install_x-ui() {
         fi
     fi
 
-    echo -e "${green}x-ui ${tag_version}${plain} installation finished, it is running now..."
+    echo -e "${green}x-ui ${tag_version} 安装完成，正在运行中……${plain}"
     echo -e ""
     echo -e "┌───────────────────────────────────────────────────────┐
-│  ${blue}x-ui control menu usages (subcommands):${plain}              │
-│                                                       │
-│  ${blue}x-ui${plain}              - Admin Management Script          │
-│  ${blue}x-ui start${plain}        - Start                            │
-│  ${blue}x-ui stop${plain}         - Stop                             │
-│  ${blue}x-ui restart${plain}      - Restart                          │
-│  ${blue}x-ui status${plain}       - Current Status                   │
-│  ${blue}x-ui settings${plain}     - Current Settings                 │
-│  ${blue}x-ui enable${plain}       - Enable Autostart on OS Startup   │
-│  ${blue}x-ui disable${plain}      - Disable Autostart on OS Startup  │
-│  ${blue}x-ui log${plain}          - Check logs                       │
-│  ${blue}x-ui banlog${plain}       - Check Fail2ban ban logs          │
-│  ${blue}x-ui update${plain}       - Update                           │
-│  ${blue}x-ui legacy${plain}       - Legacy version                   │
-│  ${blue}x-ui install${plain}      - Install                          │
-│  ${blue}x-ui uninstall${plain}    - Uninstall                        │
+│  ${blue}x-ui 控制面板命令（子命令）：${plain}
+│
+│  ${blue}x-ui${plain}              - 管理脚本
+│  ${blue}x-ui start${plain}        - 启动
+│  ${blue}x-ui stop${plain}         - 停止
+│  ${blue}x-ui restart${plain}      - 重启
+│  ${blue}x-ui status${plain}       - 当前状态
+│  ${blue}x-ui settings${plain}     - 当前设置
+│  ${blue}x-ui enable${plain}       - 开启开机自启
+│  ${blue}x-ui disable${plain}      - 关闭开机自启
+│  ${blue}x-ui log${plain}          - 查看日志
+│  ${blue}x-ui banlog${plain}       - 查看 Fail2ban 封禁日志
+│  ${blue}x-ui update${plain}       - 更新
+│  ${blue}x-ui legacy${plain}       - 旧版本
+│  ${blue}x-ui install${plain}      - 安装
+│  ${blue}x-ui uninstall${plain}    - 卸载
 └───────────────────────────────────────────────────────┘"
 }
 
-echo -e "${green}Running...${plain}"
+echo -e "${green}正在安装……${plain}"
 install_base
 install_x-ui $1

@@ -758,7 +758,7 @@ confirm() {
 }
 
 confirm_restart() {
-    confirm "Restart the panel, Attention: Restarting the panel will also restart xray" "y"
+    confirm "重启面板，注意：重启面板也会同时重启 Xray" "y"
     if [[ $? == 0 ]]; then
         restart
     else
@@ -767,7 +767,7 @@ confirm_restart() {
 }
 
 before_show_menu() {
-    echo && echo -n -e "${yellow}Press enter to return to the main menu: ${plain}" && read -r temp
+    echo && echo -n -e "${yellow}按回车返回主菜单：${plain}" && read -r temp
     show_menu
 }
 
@@ -840,10 +840,10 @@ installed_script_url() {
 }
 
 update_menu() {
-    echo -e "${yellow}Updating Menu${plain}"
-    confirm "This function refreshes the sealed v3.12.0 menu script from this repository." "y"
+    echo -e "${yellow}正在更新菜单${plain}"
+    confirm "此功能将从本仓库刷新封箱 v3.12.0 菜单脚本。" "y"
     if [[ $? != 0 ]]; then
-        LOGE "Cancelled"
+        LOGE "已取消"
         if [[ $# == 0 ]]; then
             before_show_menu
         fi
@@ -852,10 +852,10 @@ update_menu() {
 
     if replace_xui_script "$(installed_script_url)" "false"; then
         chmod +x ${xui_folder}/x-ui.sh
-        echo -e "${green}Update successful. The panel has automatically restarted.${plain}"
+        echo -e "${green}更新成功，面板已自动重启。${plain}"
         exit 0
     else
-        echo -e "${red}Failed to update the menu.${plain}"
+        echo -e "${red}菜单更新失败。${plain}"
         return 1
     fi
 }
@@ -951,7 +951,7 @@ uninstall() {
 }
 
 reset_user() {
-    confirm "Are you sure to reset the username and password of the panel?" "n"
+    confirm "确定要重置面板的用户名和密码吗？" "n"
     if [[ $? != 0 ]]; then
         if [[ $# == 0 ]]; then
             show_menu
@@ -959,22 +959,22 @@ reset_user() {
         return 0
     fi
 
-    read -rp "Please set the login username [default is a random username]: " config_account
+    read -rp "请设置登录用户名（默认随机）：" config_account
     [[ -z $config_account ]] && config_account=$(gen_random_string 10)
-    read -rp "Please set the login password [default is a random password]: " config_password
+    read -rp "请设置登录密码（默认随机）：" config_password
     [[ -z $config_password ]] && config_password=$(gen_random_string 18)
 
-    read -rp "Do you want to disable currently configured two-factor authentication? (y/n): " twoFactorConfirm
+    read -rp "是否禁用当前已配置的双因素认证？(y/n)：" twoFactorConfirm
     if [[ $twoFactorConfirm != "y" && $twoFactorConfirm != "Y" ]]; then
         ${xui_folder}/x-ui setting -username "${config_account}" -password "${config_password}" > /dev/null 2>&1
     else
         ${xui_folder}/x-ui setting -username "${config_account}" -password "${config_password}" -resetTwoFactor=true > /dev/null 2>&1
-        echo -e "Two factor authentication has been disabled."
+        echo -e "双因素认证已禁用。"
     fi
 
-    echo -e "Panel login username has been reset to: ${green} ${config_account} ${plain}"
-    echo -e "Panel login password has been reset to: ${green} ${config_password} ${plain}"
-    echo -e "${green} Please use the new login username and password to access the X-UI panel. Also remember them! ${plain}"
+    echo -e "面板登录用户名已重置为：${green} ${config_account} ${plain}"
+    echo -e "面板登录密码已重置为：${green} ${config_password} ${plain}"
+    echo -e "${green} 请使用新的用户名和密码登录 X-UI 面板，注意妥善保管！ ${plain}"
     confirm_restart
 }
 
@@ -1033,7 +1033,7 @@ reset_webbasepath() {
     echo '2. Set a custom Web Base Path'
     echo '0. Cancel'
     while true; do
-        if ! read -rp 'Please enter your selection [0-2]: ' selection; then
+        if ! read -rp '请输入选项 [0-2]：' selection; then
             echo 'Operation canceled.'
             return 0
         fi
@@ -1048,7 +1048,7 @@ reset_webbasepath() {
                 ;;
             2)
                 while true; do
-                    if ! IFS= read -rp 'Enter your custom Web Base Path: ' config_webBasePath; then
+                    if ! IFS= read -rp '输入自定义 Web 基础路径：' config_webBasePath; then
                         echo 'Operation canceled.'
                         return 0
                     fi
@@ -1110,7 +1110,7 @@ reset_config() {
 # would loop forever.
 prompt_server_ipv4() {
     local answer
-    while read -rp "Please enter your server's public IPv4 address: " answer; do
+    while read -rp "请输入服务器的公网 IPv4 地址：" answer; do
         answer="${answer// /}"
         if ip_ssl_ipv4 "$answer"; then
             server_ip="$answer"
@@ -1197,7 +1197,7 @@ check_config() {
     else
         echo -e "${red}⚠ WARNING: No SSL certificate configured!${plain}"
         echo -e "${yellow}You can get a Let's Encrypt certificate for your IP address (valid ~6 days, auto-renews).${plain}"
-        read -rp "Generate SSL certificate for IP now? [y/N]: " gen_ssl
+        read -rp "现在为 IP 生成 SSL 证书？[y/N]：" gen_ssl
         if [[ "$gen_ssl" == "y" || "$gen_ssl" == "Y" ]]; then
             stop 0 > /dev/null 2>&1
             ssl_cert_issue_for_ip
@@ -1441,9 +1441,9 @@ disable() {
 
 show_log() {
     if [[ $release == "alpine" ]]; then
-        echo -e "${green}\t1.${plain} Debug Log"
-        echo -e "${green}\t0.${plain} Back to Main Menu"
-        read -rp "Choose an option: " choice
+        echo -e "${green}\t1.${plain} 调试日志"
+        echo -e "${green}\t0.${plain} 返回主菜单"
+        read -rp "请选择选项：" choice
 
         case "$choice" in
             0)
@@ -1456,15 +1456,15 @@ show_log() {
                 fi
                 ;;
             *)
-                echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+                echo -e "${red}无效选项，请输入有效数字。${plain}\n"
                 show_log
                 ;;
         esac
     else
-        echo -e "${green}\t1.${plain} Debug Log"
-        echo -e "${green}\t2.${plain} Clear All logs"
-        echo -e "${green}\t0.${plain} Back to Main Menu"
-        read -rp "Choose an option: " choice
+        echo -e "${green}\t1.${plain} 调试日志"
+        echo -e "${green}\t2.${plain} 清空所有日志"
+        echo -e "${green}\t0.${plain} 返回主菜单"
+        read -rp "请选择选项：" choice
 
         case "$choice" in
             0)
@@ -1483,7 +1483,7 @@ show_log() {
                 restart
                 ;;
             *)
-                echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+                echo -e "${red}无效选项，请输入有效数字。${plain}\n"
                 show_log
                 ;;
         esac
@@ -1491,10 +1491,10 @@ show_log() {
 }
 
 bbr_menu() {
-    echo -e "${green}\t1.${plain} Enable BBR"
-    echo -e "${green}\t2.${plain} Disable BBR"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
-    read -rp "Choose an option: " choice
+    echo -e "${green}\t1.${plain} 开启 BBR"
+    echo -e "${green}\t2.${plain} 关闭 BBR"
+    echo -e "${green}\t0.${plain} 返回主菜单"
+    read -rp "请选择选项：" choice
     case "$choice" in
         0)
             show_menu
@@ -1508,7 +1508,7 @@ bbr_menu() {
             bbr_menu
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             bbr_menu
             ;;
     esac
@@ -1765,15 +1765,15 @@ show_mtproto_status() {
 }
 
 firewall_menu() {
-    echo -e "${green}\t1.${plain} ${green}Install${plain} Firewall"
-    echo -e "${green}\t2.${plain} Port List [numbered]"
-    echo -e "${green}\t3.${plain} ${green}Open${plain} Ports"
-    echo -e "${green}\t4.${plain} ${red}Delete${plain} Ports from List"
-    echo -e "${green}\t5.${plain} ${green}Enable${plain} Firewall"
-    echo -e "${green}\t6.${plain} ${red}Disable${plain} Firewall"
-    echo -e "${green}\t7.${plain} Firewall Status"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
-    read -rp "Choose an option: " choice
+    echo -e "${green}\t1.${plain} 安装防火墙"
+    echo -e "${green}\t2.${plain} 端口列表（带编号）"
+    echo -e "${green}\t3.${plain} 放行端口"
+    echo -e "${green}\t4.${plain} 从列表删除端口"
+    echo -e "${green}\t5.${plain} 启用防火墙"
+    echo -e "${green}\t6.${plain} 禁用防火墙"
+    echo -e "${green}\t7.${plain} 防火墙状态"
+    echo -e "${green}\t0.${plain} 返回主菜单"
+    read -rp "请选择选项：" choice
     case "$choice" in
         0)
             show_menu
@@ -1807,7 +1807,7 @@ firewall_menu() {
             firewall_menu
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             firewall_menu
             ;;
     esac
@@ -1841,7 +1841,7 @@ install_firewall() {
 
 open_ports() {
     # Prompt the user to enter the ports they want to open
-    read -rp "Enter the ports you want to open (e.g. 80,443,2053 or range 400-500): " ports
+    read -rp "输入要放行的端口（如 80,443,2053 或范围 400-500）：" ports
 
     # Check if the input is valid
     if ! [[ $ports =~ ^([0-9]+|[0-9]+-[0-9]+)(,([0-9]+|[0-9]+-[0-9]+))*$ ]]; then
@@ -1889,11 +1889,11 @@ delete_ports() {
     echo "Do you want to delete rules by:"
     echo "1) Rule numbers"
     echo "2) Ports"
-    read -rp "Enter your choice (1 or 2): " choice
+    read -rp "请选择（1 或 2）：" choice
 
     if [[ $choice -eq 1 ]]; then
         # Deleting by rule numbers
-        read -rp "Enter the rule numbers you want to delete (1, 2, etc.): " rule_numbers
+        read -rp "输入要删除的规则序号（1、2 等）：" rule_numbers
 
         # Validate the input
         if ! [[ $rule_numbers =~ ^([0-9]+)(,[0-9]+)*$ ]]; then
@@ -1912,7 +1912,7 @@ delete_ports() {
 
     elif [[ $choice -eq 2 ]]; then
         # Deleting by ports
-        read -rp "Enter the ports you want to delete (e.g. 80,443,2053 or range 400-500): " ports
+        read -rp "输入要删除的端口（如 80,443,2053 或范围 400-500）：" ports
 
         # Validate the input
         if ! [[ $ports =~ ^([0-9]+|[0-9]+-[0-9]+)(,([0-9]+|[0-9]+-[0-9]+))*$ ]]; then
@@ -2038,9 +2038,9 @@ update_geo() {
     echo -e "${green}\t1.${plain} Loyalsoldier (geoip.dat, geosite.dat)"
     echo -e "${green}\t2.${plain} FDeghy (geoip_IR.dat, geosite_IR.dat)"
     echo -e "${green}\t3.${plain} runetfreedom (geoip_RU.dat, geosite_RU.dat)"
-    echo -e "${green}\t4.${plain} All"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
-    read -rp "Choose an option: " choice
+    echo -e "${green}\t4.${plain} 全部"
+    echo -e "${green}\t0.${plain} 返回主菜单"
+    read -rp "请选择选项：" choice
 
     case "$choice" in
         0)
@@ -2059,7 +2059,7 @@ update_geo() {
             run_geo_update "geo files" update_all_geofiles
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             update_geo
             ;;
     esac
@@ -2089,15 +2089,15 @@ install_acme() {
 }
 
 ssl_cert_issue_main() {
-    echo -e "${green}\t1.${plain} Get SSL (Domain)"
-    echo -e "${green}\t2.${plain} Revoke & Remove"
-    echo -e "${green}\t3.${plain} Force Renew"
-    echo -e "${green}\t4.${plain} Show Existing Domains"
-    echo -e "${green}\t5.${plain} Set Cert paths for the panel"
-    echo -e "${green}\t6.${plain} Get SSL for IP Address (6-day cert, auto-renews)"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
+    echo -e "${green}\t1.${plain} 申请 SSL（域名）"
+    echo -e "${green}\t2.${plain} 撤销并删除证书"
+    echo -e "${green}\t3.${plain} 强制续期"
+    echo -e "${green}\t4.${plain} 查看已有域名"
+    echo -e "${green}\t5.${plain} 为面板设置证书路径"
+    echo -e "${green}\t6.${plain} 为 IP 申请 SSL（6 天证书，自动续期）"
+    echo -e "${green}\t0.${plain} 返回主菜单"
 
-    read -rp "Choose an option: " choice
+    read -rp "请选择选项：" choice
     case "$choice" in
         0)
             show_menu
@@ -2113,7 +2113,7 @@ ssl_cert_issue_main() {
             else
                 echo "Existing domains:"
                 echo "$domains"
-                read -rp "Please enter a domain from the list to revoke and remove the certificate: " domain
+                read -rp "从列表中输入要撤销并删除证书的域名：" domain
                 if echo "$domains" | grep -qw "$domain"; then
                     # The IP-cert flow (option 6) stores files under /root/cert/ip, but acme.sh
                     # tracks the cert under the actual IP address(es). Resolve those so renewal
@@ -2162,7 +2162,7 @@ ssl_cert_issue_main() {
             else
                 echo "Existing domains:"
                 echo "$domains"
-                read -rp "Please enter a domain from the list to renew the SSL certificate: " domain
+                read -rp "从列表中输入要续期 SSL 证书的域名：" domain
                 if echo "$domains" | grep -qw "$domain"; then
                     if [[ "$domain" == ip && -f /root/cert/ip/.xui-ip-ssl/current/config ]]; then
                         if ip_ssl_scheduled /root/cert/ip renew-force; then
@@ -2212,12 +2212,12 @@ ssl_cert_issue_main() {
             ssl_cert_issue_main
             ;;
         4)
-            echo -e "${green}\t1.${plain} Use a certificate from /root/cert"
-            echo -e "${green}\t2.${plain} Enter custom certificate file paths (e.g. certbot, /etc/letsencrypt/...)"
-            read -rp "Choose an option: " pathChoice
+            echo -e "${green}\t1.${plain} 使用 /root/cert 下的证书"
+            echo -e "${green}\t2.${plain} 输入自定义证书文件路径（如 certbot、/etc/letsencrypt/...）"
+            read -rp "请选择选项：" pathChoice
             if [[ "$pathChoice" == "2" ]]; then
-                read -rp "Certificate file path (fullchain): " webCertFile
-                read -rp "Private key file path: " webKeyFile
+                read -rp "证书文件路径（fullchain）：" webCertFile
+                read -rp "私钥文件路径：" webKeyFile
                 if [[ -f "${webCertFile}" && -f "${webKeyFile}" ]]; then
                     ${xui_folder}/x-ui cert -webCert "$webCertFile" -webCertKey "$webKeyFile"
                     echo "Panel certificate paths set:"
@@ -2236,7 +2236,7 @@ ssl_cert_issue_main() {
             else
                 echo "Available domains:"
                 echo "$domains"
-                read -rp "Please choose a domain to set the panel paths: " domain
+                read -rp "请选择要为面板设置路径的域名：" domain
 
                 if echo "$domains" | grep -qw "$domain"; then
                     local webCertFile="/root/cert/${domain}/fullchain.pem"
@@ -2280,7 +2280,7 @@ ssl_cert_issue_main() {
             ;;
 
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             ssl_cert_issue_main
             ;;
     esac
@@ -2373,7 +2373,7 @@ ssl_cert_issue_for_ip() {
 
     # Choose port for HTTP-01 listener (default 80, allow override)
     local WebPort=""
-    read -rp "Port to use for ACME HTTP-01 listener (default 80): " WebPort
+    read -rp "ACME HTTP-01 监听端口（默认 80）：" WebPort
     WebPort="${WebPort:-80}"
     if ! [[ "${WebPort}" =~ ^[0-9]+$ ]] || ((WebPort < 1 || WebPort > 65535)); then
         LOGE "Invalid port provided. Falling back to 80."
@@ -2389,7 +2389,7 @@ ssl_cert_issue_for_ip() {
             LOGI "Port ${WebPort} is currently in use."
 
             local alt_port=""
-            read -rp "Enter another port for acme.sh standalone listener (leave empty to abort): " alt_port
+            read -rp "输入另一个 acme.sh 独立监听端口（留空中止）：" alt_port
             alt_port="${alt_port// /}"
             if [[ -z "${alt_port}" ]]; then
                 LOGE "Port ${WebPort} is busy; cannot proceed with issuance."
@@ -2421,7 +2421,7 @@ ssl_cert_issue_for_ip() {
     local webCertFile="${certPath}/fullchain.pem"
     local webKeyFile="${certPath}/privkey.pem"
 
-    read -rp "Would you like to set this certificate for the panel? (y/n): " setPanel
+    read -rp "是否将此证书应用到面板？(y/n)：" setPanel
     if [[ "$setPanel" == "y" || "$setPanel" == "Y" ]]; then
         if [[ -f "$webCertFile" && -f "$webKeyFile" ]]; then
             ${xui_folder}/x-ui cert -webCert "$webCertFile" -webCertKey "$webKeyFile"
@@ -2497,7 +2497,7 @@ ssl_cert_issue() {
     # get the domain here, and we need to verify it
     local domain=""
     while true; do
-        read -rp "Please enter your domain name: " domain
+        read -rp "请输入域名：" domain
         domain="${domain// /}" # Trim whitespace
 
         if [[ -z "$domain" ]]; then
@@ -2553,7 +2553,7 @@ ssl_cert_issue() {
 
     # get the port number for the standalone server
     local WebPort=80
-    read -rp "Please choose which port to use (default is 80): " WebPort
+    read -rp "请选择使用的端口（默认 80）：" WebPort
     if [[ -z ${WebPort} ]]; then
         WebPort=80
     elif [[ ! ${WebPort} =~ ^[1-9][0-9]*$ || ${WebPort} -gt 65535 ]]; then
@@ -2581,12 +2581,12 @@ ssl_cert_issue() {
 
     LOGI "Default --reloadcmd for ACME is: ${yellow}x-ui restart"
     LOGI "This command will run on every certificate issue and renew."
-    read -rp "Would you like to modify --reloadcmd for ACME? (y/n): " setReloadcmd
+    read -rp "是否修改 ACME 的 --reloadcmd？(y/n)：" setReloadcmd
     if [[ "$setReloadcmd" == "y" || "$setReloadcmd" == "Y" ]]; then
-        echo -e "\n${green}\t1.${plain} Preset: systemctl reload nginx ; x-ui restart"
-        echo -e "${green}\t2.${plain} Input your own command"
-        echo -e "${green}\t0.${plain} Keep default reloadcmd"
-        read -rp "Choose an option: " choice
+        echo -e "\n${green}\t1.${plain} 预设：systemctl reload nginx ; x-ui restart"
+        echo -e "${green}\t2.${plain} 输入自定义命令"
+        echo -e "${green}\t0.${plain} 保留默认 reloadcmd"
+        read -rp "请选择选项：" choice
         case "$choice" in
             1)
                 LOGI "Reloadcmd is: systemctl reload nginx ; x-ui restart"
@@ -2594,11 +2594,11 @@ ssl_cert_issue() {
                 ;;
             2)
                 LOGD "It's recommended to put x-ui restart at the end, so it won't raise an error if other services fails"
-                read -rp "Please enter your reloadcmd (example: systemctl reload nginx ; x-ui restart): " reloadCmd
+                read -rp "请输入 reloadcmd（示例：systemctl reload nginx ; x-ui restart）：" reloadCmd
                 LOGI "Your reloadcmd is: ${reloadCmd}"
                 ;;
             *)
-                LOGI "Keep default reloadcmd"
+                LOGI "保留默认 reloadcmd"
                 ;;
         esac
     fi
@@ -2642,7 +2642,7 @@ ssl_cert_issue() {
     fi
 
     # Prompt user to set panel paths after successful certificate installation
-    read -rp "Would you like to set this certificate for the panel? (y/n): " setPanel
+    read -rp "是否将此证书应用到面板？(y/n)：" setPanel
     if [[ "$setPanel" == "y" || "$setPanel" == "Y" ]]; then
         local webCertFile="/root/cert/${domain}/fullchain.pem"
         local webKeyFile="/root/cert/${domain}/privkey.pem"
@@ -2688,29 +2688,29 @@ ssl_cert_issue_CF() {
         CF_Domain=""
 
         LOGD "Please set a domain name:"
-        read -rp "Input your domain here: " CF_Domain
+        read -rp "在此输入域名：" CF_Domain
         LOGD "Your domain name is set to: ${CF_Domain}"
 
         # Cloudflare API credentials: an API Token (recommended, scoped to a
         # single zone) or the account-wide Global API Key. acme.sh reads
         # CF_Token for tokens, or CF_Key + CF_Email for the Global Key.
         CF_KeyType=""
-        read -rp "Are you using a Cloudflare API Token or Global API Key? (t/g) [Default t]: " CF_KeyType
+        read -rp "使用的是 Cloudflare API Token 还是全局 API Key？(t/g) [默认 t]：" CF_KeyType
         CF_KeyType=${CF_KeyType:-t}
 
         if [[ "$CF_KeyType" == "g" || "$CF_KeyType" == "G" ]]; then
             CF_GlobalKey=""
             CF_AccountEmail=""
             LOGD "Please set the Global API Key:"
-            read -rp "Input your key here: " CF_GlobalKey
+            read -rp "在此输入密钥：" CF_GlobalKey
             LOGD "Please set up the registered email:"
-            read -rp "Input your email here: " CF_AccountEmail
+            read -rp "在此输入邮箱：" CF_AccountEmail
             export CF_Key="${CF_GlobalKey}"
             export CF_Email="${CF_AccountEmail}"
         else
             CF_ApiToken=""
             LOGD "Please set the API Token:"
-            read -rp "Input your token here: " CF_ApiToken
+            read -rp "在此输入 Token：" CF_ApiToken
             export CF_Token="${CF_ApiToken}"
         fi
 
@@ -2746,12 +2746,12 @@ ssl_cert_issue_CF() {
 
         LOGI "Default --reloadcmd for ACME is: ${yellow}x-ui restart"
         LOGI "This command will run on every certificate issue and renew."
-        read -rp "Would you like to modify --reloadcmd for ACME? (y/n): " setReloadcmd
+        read -rp "是否修改 ACME 的 --reloadcmd？(y/n)：" setReloadcmd
         if [[ "$setReloadcmd" == "y" || "$setReloadcmd" == "Y" ]]; then
-            echo -e "\n${green}\t1.${plain} Preset: systemctl reload nginx ; x-ui restart"
-            echo -e "${green}\t2.${plain} Input your own command"
-            echo -e "${green}\t0.${plain} Keep default reloadcmd"
-            read -rp "Choose an option: " choice
+            echo -e "\n${green}\t1.${plain} 预设：systemctl reload nginx ; x-ui restart"
+            echo -e "${green}\t2.${plain} 输入自定义命令"
+            echo -e "${green}\t0.${plain} 保留默认 reloadcmd"
+            read -rp "请选择选项：" choice
             case "$choice" in
                 1)
                     LOGI "Reloadcmd is: systemctl reload nginx ; x-ui restart"
@@ -2759,11 +2759,11 @@ ssl_cert_issue_CF() {
                     ;;
                 2)
                     LOGD "It's recommended to put x-ui restart at the end, so it won't raise an error if other services fails"
-                    read -rp "Please enter your reloadcmd (example: systemctl reload nginx ; x-ui restart): " reloadCmd
+                    read -rp "请输入 reloadcmd（示例：systemctl reload nginx ; x-ui restart）：" reloadCmd
                     LOGI "Your reloadcmd is: ${reloadCmd}"
                     ;;
                 *)
-                    LOGI "Keep default reloadcmd"
+                    LOGI "保留默认 reloadcmd"
                     ;;
             esac
         fi
@@ -2791,7 +2791,7 @@ ssl_cert_issue_CF() {
         fi
 
         # Prompt user to set panel paths after successful certificate installation
-        read -rp "Would you like to set this certificate for the panel? (y/n): " setPanel
+        read -rp "是否将此证书应用到面板？(y/n)：" setPanel
         if [[ "$setPanel" == "y" || "$setPanel" == "Y" ]]; then
             local webCertFile="${certPath}/fullchain.pem"
             local webKeyFile="${certPath}/privkey.pem"
@@ -2866,7 +2866,7 @@ run_librespeed() {
         return 1
     fi
 
-    echo -e "${yellow}What do you want to do?\n1) Use\n2) Install/Update\n3) Delete${nc}" # Menu section
+    echo -e "${yellow}请选择操作：\n1) 使用\n2) 安装/更新\n3) 删除${nc}" # Menu section
     read -rp ": " action 
 
     case "$action" in #Launch
@@ -2970,18 +2970,18 @@ ip_validation() {
 }
 
 iplimit_main() {
-    echo -e "\n${green}\t1.${plain} Install Fail2ban and configure IP Limit"
-    echo -e "${green}\t2.${plain} Change Ban Duration"
-    echo -e "${green}\t3.${plain} Unban Everyone"
-    echo -e "${green}\t4.${plain} Ban Logs"
-    echo -e "${green}\t5.${plain} Ban an IP Address"
-    echo -e "${green}\t6.${plain} Unban an IP Address"
-    echo -e "${green}\t7.${plain} Real-Time Logs"
-    echo -e "${green}\t8.${plain} Service Status"
-    echo -e "${green}\t9.${plain} Service Restart"
-    echo -e "${green}\t10.${plain} Uninstall Fail2ban and IP Limit"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
-    read -rp "Choose an option: " choice
+    echo -e "\n${green}\t1.${plain} 安装 Fail2ban 并配置 IP 限制"
+    echo -e "${green}\t2.${plain} 修改封禁时长"
+    echo -e "${green}\t3.${plain} 解除所有人封禁"
+    echo -e "${green}\t4.${plain} 封禁日志"
+    echo -e "${green}\t5.${plain} 封禁 IP 地址"
+    echo -e "${green}\t6.${plain} 解除 IP 封禁"
+    echo -e "${green}\t7.${plain} 实时日志"
+    echo -e "${green}\t8.${plain} 服务状态"
+    echo -e "${green}\t9.${plain} 重启服务"
+    echo -e "${green}\t10.${plain} 卸载 Fail2ban 与 IP 限制"
+    echo -e "${green}\t0.${plain} 返回主菜单"
+    read -rp "请选择选项：" choice
     case "$choice" in
         0)
             show_menu
@@ -3002,7 +3002,7 @@ iplimit_main() {
                 iplimit_main
                 return
             fi
-            read -rp "Please enter new Ban Duration in Minutes [default 30]: " NUM
+            read -rp "请输入新的封禁时长（分钟，默认 30）：" NUM
             if [[ $NUM =~ ^[0-9]+$ ]]; then
                 create_iplimit_jails "$NUM" && fail2ban-client reload 3x-ipl
             else
@@ -3027,7 +3027,7 @@ iplimit_main() {
             iplimit_main
             ;;
         4)
-            read -rp "Enter the IP address you want to ban: " ban_ip
+            read -rp "输入要封禁的 IP 地址：" ban_ip
             ip_validation
             if [[ $ban_ip =~ $ipv4_regex || $ban_ip =~ $ipv6_regex ]]; then
                 fail2ban-client set 3x-ipl banip "$ban_ip"
@@ -3038,7 +3038,7 @@ iplimit_main() {
             iplimit_main
             ;;
         5)
-            read -rp "Enter the IP address you want to unban: " unban_ip
+            read -rp "输入要解除封禁的 IP 地址：" unban_ip
             ip_validation
             if [[ $unban_ip =~ $ipv4_regex || $unban_ip =~ $ipv6_regex ]]; then
                 fail2ban-client set 3x-ipl unbanip "$unban_ip"
@@ -3069,7 +3069,7 @@ iplimit_main() {
             iplimit_main
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             iplimit_main
             ;;
     esac
@@ -3341,11 +3341,11 @@ remove_iplimit_jail() {
 }
 
 remove_iplimit() {
-    echo -e "${green}\t1.${plain} Only remove IP Limit configurations"
-    echo -e "${green}\t2.${plain} Uninstall Fail2ban and IP Limit"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
+    echo -e "${green}\t1.${plain} 仅移除 IP 限制配置"
+    echo -e "${green}\t2.${plain} 卸载 Fail2ban 与 IP 限制"
+    echo -e "${green}\t0.${plain} 返回主菜单"
     local num uninstall_package=false
-    read -rp "Choose an option (a running panel will restart to apply the change): " num
+    read -rp "请选择选项（运行中的面板将重启以应用更改）：" num
     case "$num" in
         1 | 2)
             if [[ "$num" == "2" ]] && iplimit_can_uninstall; then
@@ -3377,7 +3377,7 @@ remove_iplimit() {
             show_menu
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             remove_iplimit
             ;;
     esac
@@ -3407,7 +3407,7 @@ show_banlog() {
     fi
 
     if [[ -f "${iplimit_banned_log_path}" ]]; then
-        echo -e "${green}3X-IPL ban log entries:${plain}"
+        echo -e "${green}3X-IPL 封禁日志条目：${plain}"
         if [[ -s "${iplimit_banned_log_path}" ]]; then
             grep -v "INIT" "${iplimit_banned_log_path}" | tail -n 10 || echo -e "${yellow}No ban entries found${plain}"
         else
@@ -3595,24 +3595,24 @@ SSH_port_forwarding() {
     fi
 
     echo -e "\nChoose an option:"
-    echo -e "${green}1.${plain} Set listen IP"
-    echo -e "${green}2.${plain} Clear listen IP"
-    echo -e "${green}0.${plain} Back to Main Menu"
-    read -rp "Choose an option: " num
+    echo -e "${green}1.${plain} 设置监听 IP"
+    echo -e "${green}2.${plain} 清除监听 IP"
+    echo -e "${green}0.${plain} 返回主菜单"
+    read -rp "请选择选项：" num
 
     case "$num" in
         1)
             if [[ -z "$existing_listenIP" || "$existing_listenIP" == "0.0.0.0" ]]; then
-                echo -e "\nNo listenIP configured. Choose an option:"
-                echo -e "1. Use default IP (127.0.0.1)"
-                echo -e "2. Set a custom IP"
-                read -rp "Select an option (1 or 2): " listen_choice
+                echo -e "\n未配置监听 IP，请选择："
+                echo -e "1. 使用默认 IP（127.0.0.1）"
+                echo -e "2. 设置自定义 IP"
+                read -rp "请选择（1 或 2）：" listen_choice
 
                 config_listenIP="127.0.0.1"
-                [[ "$listen_choice" == "2" ]] && read -rp "Enter custom IP to listen on: " config_listenIP
+                [[ "$listen_choice" == "2" ]] && read -rp "输入要监听的自定义 IP：" config_listenIP
 
                 ${xui_folder}/x-ui setting -listenIP "${config_listenIP}" > /dev/null 2>&1
-                echo -e "${green}listen IP has been set to ${config_listenIP}.${plain}"
+                echo -e "${green}监听 IP 已设置为 ${config_listenIP}。${plain}"
                 echo -e "\n${green}SSH Port Forwarding Configuration:${plain}"
                 echo -e "Standard SSH command:"
                 echo -e "${yellow}ssh -L 2222:${config_listenIP}:${existing_port} root@${server_ip}${plain}"
@@ -3642,7 +3642,7 @@ SSH_port_forwarding() {
             show_menu
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             SSH_port_forwarding
             ;;
     esac
@@ -4203,13 +4203,13 @@ migrate_to_postgres() {
 
     if [[ -z "$dsn" ]]; then
         echo ""
-        echo -e "${green}\t1.${plain} Install PostgreSQL locally and create a dedicated user/db (recommended)"
-        echo -e "${green}\t2.${plain} Use an existing PostgreSQL server (enter DSN)"
-        read -rp "Choose [1]: " pg_mode
+        echo -e "${green}\t1.${plain} 本地安装 PostgreSQL 并创建专用用户/数据库（推荐）"
+        echo -e "${green}\t2.${plain} 使用已有 PostgreSQL 服务器（输入 DSN）"
+        read -rp "请选择 [1]：" pg_mode
         pg_mode="${pg_mode:-1}"
         if [[ "$pg_mode" == "2" ]]; then
             while [[ -z "$dsn" ]]; do
-                read -rp "Enter PostgreSQL DSN (postgres://user:pass@host:port/dbname?sslmode=disable): " dsn
+                read -rp "输入 PostgreSQL DSN（postgres://user:pass@host:port/dbname?sslmode=disable）：" dsn
                 dsn="${dsn// /}"
             done
         else
@@ -4249,18 +4249,18 @@ migrate_to_postgres() {
 }
 
 postgresql_menu() {
-    echo -e "${green}\t1.${plain} ${green}Install${plain} PostgreSQL (server + client + xui db)"
-    echo -e "${green}\t2.${plain} Migrate SQLite ${green}->${plain} PostgreSQL"
-    echo -e "${green}\t3.${plain} Status (clusters & port 5432)"
-    echo -e "${green}\t4.${plain} ${green}Start${plain} PostgreSQL"
-    echo -e "${green}\t5.${plain} ${red}Stop${plain} PostgreSQL"
-    echo -e "${green}\t6.${plain} Restart PostgreSQL"
-    echo -e "${green}\t7.${plain} ${green}Enable${plain} Autostart on boot"
-    echo -e "${green}\t8.${plain} View PostgreSQL Log"
-    echo -e "${green}\t9.${plain} Convert SQLite ${green}.db <-> .dump${plain}"
-    echo -e "${green}\t10.${plain} Install/Upgrade client tools (pg_dump/pg_restore)"
-    echo -e "${green}\t0.${plain} Back to Main Menu"
-    read -rp "Choose an option: " choice
+    echo -e "${green}\t1.${plain} 安装 PostgreSQL（服务端 + 客户端 + 面板数据库）"
+    echo -e "${green}\t2.${plain} 将 SQLite 迁移到 PostgreSQL"
+    echo -e "${green}\t3.${plain} 状态（实例与 5432 端口）"
+    echo -e "${green}\t4.${plain} 启动 PostgreSQL"
+    echo -e "${green}\t5.${plain} 停止 PostgreSQL"
+    echo -e "${green}\t6.${plain} 重启 PostgreSQL"
+    echo -e "${green}\t7.${plain} 开机自启"
+    echo -e "${green}\t8.${plain} 查看 PostgreSQL 日志"
+    echo -e "${green}\t9.${plain} 转换 SQLite .db ↔ .dump"
+    echo -e "${green}\t10.${plain} 安装/升级客户端工具（pg_dump/pg_restore）"
+    echo -e "${green}\t0.${plain} 返回主菜单"
+    read -rp "请选择选项：" choice
     case "$choice" in
         0)
             show_menu
@@ -4302,12 +4302,12 @@ postgresql_menu() {
             postgresql_menu
             ;;
         9)
-            read -rp "Required PostgreSQL major version (empty = any): " pg_client_ver
+            read -rp "所需 PostgreSQL 主版本（留空 = 任意）：" pg_client_ver
             pg_upgrade_client "$pg_client_ver"
             postgresql_menu
             ;;
         *)
-            echo -e "${red}Invalid option. Please select a valid number.${plain}\n"
+            echo -e "${red}无效选项，请输入有效数字。${plain}\n"
             postgresql_menu
             ;;
     esac
@@ -4400,9 +4400,9 @@ migrate_db_prompt() {
     local default_db="/etc/x-ui/x-ui.db"
     local input output
     echo -e "Convert between a SQLite ${green}.db${plain} and a portable ${green}.dump${plain} (direction auto-detected)."
-    read -rp "Input file [${default_db}]: " input
+    read -rp "输入文件 [${default_db}]：" input
     input="${input:-$default_db}"
-    read -rp "Output file (leave empty to auto-name next to input): " output
+    read -rp "输出文件（留空则在输入文件旁自动命名）：" output
     migrate_db "$input" "$output"
 }
 
@@ -4434,46 +4434,46 @@ show_usage() {
 show_menu() {
     echo -e "
 ╔────────────────────────────────────────────────╗
-│  ${green}3X-UI Panel Management Script${plain}                │
-│  ${green}0.${plain} Exit Script                               │
+│  ${green}3X-UI 面板管理脚本${plain}
+│  ${green}0.${plain} 退出脚本
 │────────────────────────────────────────────────│
-│  ${green}1.${plain} Install                                   │
-│  ${green}2.${plain} Update                                    │
-│  ${green}3.${plain} Update Menu                               │
-│  ${green}4.${plain} Legacy Version                            │
-│  ${green}5.${plain} Uninstall                                 │
+│  ${green}1.${plain} 安装
+│  ${green}2.${plain} 更新
+│  ${green}3.${plain} 更新菜单
+│  ${green}4.${plain} 旧版本
+│  ${green}5.${plain} 卸载
 │────────────────────────────────────────────────│
-│  ${green}6.${plain} Reset Username & Password                 │
-│  ${green}7.${plain} Reset Web Base Path                       │
-│  ${green}8.${plain} Reset Settings                            │
-│  ${green}9.${plain} Change Port                              │
-│  ${green}10.${plain} View Current Settings                    │
+│  ${green}6.${plain} 重置用户名与密码
+│  ${green}7.${plain} 重置 Web 基础路径
+│  ${green}8.${plain} 重置设置
+│  ${green}9.${plain} 修改端口
+│  ${green}10.${plain} 查看当前设置
 │────────────────────────────────────────────────│
-│  ${green}11.${plain} Start                                    │
-│  ${green}12.${plain} Stop                                     │
-│  ${green}13.${plain} Restart                                  │
-|  ${green}14.${plain} Restart Xray                             │
-│  ${green}15.${plain} Check Status                             │
-│  ${green}16.${plain} Logs Management                          │
+│  ${green}11.${plain} 启动
+│  ${green}12.${plain} 停止
+│  ${green}13.${plain} 重启面板
+│  ${green}14.${plain} 重启 Xray
+│  ${green}15.${plain} 查看状态
+│  ${green}16.${plain} 日志管理
 │────────────────────────────────────────────────│
-│  ${green}17.${plain} Enable Autostart                         │
-│  ${green}18.${plain} Disable Autostart                        │
+│  ${green}17.${plain} 开启开机自启
+│  ${green}18.${plain} 关闭开机自启
 │────────────────────────────────────────────────│
-│  ${green}19.${plain} SSL Certificate Management               │
-│  ${green}20.${plain} Cloudflare SSL Certificate               │
-│  ${green}21.${plain} IP Limit Management                      │
-│  ${green}22.${plain} Firewall Management                      │
-│  ${green}23.${plain} SSH Port Forwarding Management           │
-│  ${green}24.${plain} PostgreSQL Management                    │
+│  ${green}19.${plain} SSL 证书管理
+│  ${green}20.${plain} Cloudflare 证书
+│  ${green}21.${plain} IP 限制管理
+│  ${green}22.${plain} 防火墙管理
+│  ${green}23.${plain} SSH 端口转发管理
+│  ${green}24.${plain} PostgreSQL 管理
 │────────────────────────────────────────────────│
-│  ${green}25.${plain} Enable BBR                               │
-│  ${green}26.${plain} Update Geo Files                         │
-│  ${green}27.${plain} Speedtest by Ookla                       │
-│  ${green}28.${plain} Librespeed                               │
+│  ${green}25.${plain} 开启 BBR
+│  ${green}26.${plain} 更新 Geo 规则文件
+│  ${green}27.${plain} Ookla 测速
+│  ${green}28.${plain} Librespeed 测速
 ╚────────────────────────────────────────────────╝
 "
     show_status
-    echo && read -rp "Please enter your selection [0-28]: " num
+    echo && read -rp "请输入选项 [0-28]: " num
 
     case "${num}" in
         0)
@@ -4564,7 +4564,7 @@ show_menu() {
             run_librespeed
             ;;
         *)
-            LOGE "Please enter the correct number [0-28]"
+            LOGE "请输入正确的数字 [0-28]"
             ;;
     esac
 }

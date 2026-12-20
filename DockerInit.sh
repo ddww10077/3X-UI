@@ -22,7 +22,7 @@ case $1 in
         PLATFORM="386"
         ;;
     *)
-        echo "DockerInit: unsupported architecture '$1'" >&2
+        echo "DockerInit：不支持的架构 '$1'" >&2
         exit 1
         ;;
 esac
