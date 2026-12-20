@@ -25,16 +25,12 @@ describe('node metric availability', () => {
         <NodeList
           nodes={[node]}
           isMobile={isMobile}
-          selectedIds={[]}
-          onSelectionChange={noop}
           onAdd={noop}
           onMtls={noop}
           onEdit={noop}
           onDelete={noop}
           onProbe={noop}
           onToggleEnable={noop}
-          onUpdateNode={noop}
-          onUpdateSelected={noop}
           onRestart={noop}
         />,
       );
@@ -56,16 +52,12 @@ describe('node metric availability', () => {
     renderWithProviders(
       <NodeList
         nodes={[node]}
-        selectedIds={[]}
-        onSelectionChange={noop}
         onAdd={noop}
         onMtls={noop}
         onEdit={noop}
         onDelete={noop}
         onProbe={noop}
         onToggleEnable={noop}
-        onUpdateNode={noop}
-        onUpdateSelected={noop}
         onRestart={noop}
       />,
     );
@@ -78,16 +70,12 @@ describe('node metric availability', () => {
 
 describe('node network speed', () => {
   const controls = {
-    selectedIds: [],
-    onSelectionChange: noop,
     onAdd: noop,
     onMtls: noop,
     onEdit: noop,
     onDelete: noop,
     onProbe: noop,
     onToggleEnable: noop,
-    onUpdateNode: noop,
-    onUpdateSelected: noop,
     onRestart: noop,
   };
   it.each([false, true])(

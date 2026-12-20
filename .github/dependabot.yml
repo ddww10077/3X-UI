@@ -1,19 +1,6 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
+# Sealed v3.12.0 fork: dependency updates are disabled.
+# Dependabot is intentionally not configured to open weekly gomod, npm, or
+# GitHub Actions update PRs. Runtime and build dependencies stay at the
+# versions recorded in go.mod, go.sum, package-lock.json, and this workflow.
 version: 2
-updates:
-  - package-ecosystem: "github-actions" # See documentation for possible values
-    directory: "/" # Location of package manifests
-    schedule:
-      interval: "weekly"
-  - package-ecosystem: "gomod"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-  - package-ecosystem: "npm"
-    directory: "/frontend"
-    schedule:
-      interval: "weekly"
+updates: []

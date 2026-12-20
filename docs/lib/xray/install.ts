@@ -4,31 +4,22 @@ export type InstallMethod = 'script' | 'docker';
 
 export interface InstallOptions {
   method: InstallMethod;
-  /** A release tag like `v3.4.1`, or empty/`latest` for the latest release. */
+  /** Retained for UI compatibility; the sealed build ignores it and installs v3.12.0. */
   version: string;
   enableFail2ban: boolean;
   panelPort: string;
   webBasePath: string;
 }
 
-const REPO_RAW = 'https://raw.githubusercontent.com/mhsanaei/3x-ui/master/install.sh';
-const IMAGE = 'ghcr.io/mhsanaei/3x-ui:latest';
-
-function isLatest(version: string): boolean {
-  const v = version.trim().toLowerCase();
-  return v === '' || v === 'latest';
-}
+const REPO_RAW = 'https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/install.sh';
+const IMAGE = 'ghcr.io/ddww10077/3x-ui:v3.12.0';
 
 /**
- * The one-line script install command. The master install script reads the
- * version as its first argument: empty = latest stable release, a tag like
- * `v3.4.0` = that release, and `dev-latest` = the rolling per-commit dev build.
+ * The one-line script install command. The sealed build always installs the
+ * pinned v3.12.0 release; version and dev-latest arguments are ignored.
  */
-export function buildScriptCommand(options: InstallOptions): string {
-  if (isLatest(options.version)) {
-    return `bash <(curl -Ls ${REPO_RAW})`;
-  }
-  return `bash <(curl -Ls ${REPO_RAW}) ${options.version.trim()}`;
+export function buildScriptCommand(_options: InstallOptions): string {
+  return `bash <(curl -Ls ${REPO_RAW}) v3.12.0`;
 }
 
 /** A `docker run` command reflecting the chosen options. */

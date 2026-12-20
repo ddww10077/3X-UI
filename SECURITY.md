@@ -21,6 +21,5 @@ advisory is published after a fixed version is available.
 
 ## Supported versions
 
-Only the latest release receives security fixes. Update with the install
-script or your package channel and confirm the problem still exists before
-reporting.
+This sealed fork is pinned to `v3.12.0` and does not track upstream releases.
+Report issues against this repository's pinned `v3.12.0` build.

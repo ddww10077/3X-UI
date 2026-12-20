@@ -18,10 +18,9 @@ x-ui
 | #     | Item                                   | What it does                                              |
 | ----- | -------------------------------------- | --------------------------------------------------------- |
 | 1     | Install                                | 从远程脚本（重新）安装                                       |
-| 2     | Update                                 | 更新到最新的**稳定版**                                       |
-| 3     | Update to Dev Channel (latest commit)  | 更新到滚动的 `dev-latest` 构建                               |
-| 4     | Update Menu                            | 仅更新 `x-ui` 菜单脚本                                       |
-| 5     | Legacy Version                         | 安装指定的旧版本（提示输入标签）                             |
+| 2     | Update                                 | 从本仓库重装封箱固定版 `v3.12.0`                              |
+| 3     | Update Menu                            | 刷新封箱 `x-ui` 菜单脚本                                      |
+| 4     | Legacy Version                         | 按版本提示重装封箱 `v3.12.0`                                  |
 | 6     | Uninstall                              | 移除 3x-ui（见下文）                                        |
 | 7     | Reset Username & Password              | 设置新凭据；可选择禁用 2FA                                   |
 | 8     | Reset Web Base Path                    | 随机生成 Web 根路径                                         |
@@ -62,20 +61,16 @@ x-ui
 | `x-ui enable` / `disable`  | 开关开机自启                                       |
 | `x-ui log`                 | 跟踪查看调试日志                                   |
 | `x-ui banlog`              | 显示 Fail2ban 封禁日志                             |
-| `x-ui update`              | 更新到最新的稳定版                                 |
-| `x-ui update-dev`          | 更新到滚动的 `dev-latest` 构建                     |
-| `x-ui legacy`              | 安装指定的旧版本（带提示）                         |
+| `x-ui update`              | 重装封箱固定版 `v3.12.0`                            |
+| `x-ui legacy`              | 按版本提示重装封箱 `v3.12.0`                        |
 | `x-ui update-all-geofiles` | 更新所有 geo 文件，如有变化则重启                  |
 | `x-ui migrate-db --dsn …`  | 将 SQLite → PostgreSQL 迁移（见 [数据库](/docs/reference/database)） |
 | `x-ui install` / `uninstall` | 安装 / 卸载                                       |
 
 ## 更新
 
-- **稳定版：** 菜单选项 **2** 或 `x-ui update`。重新运行安装脚本
-  同样会就地更新。
-- **开发版渠道：** 菜单选项 **3** 或 `x-ui update-dev`——即滚动的
-  `dev-latest` 逐提交构建（并非稳定版）。
-- **指定的旧版本：** 菜单选项 **5**（Legacy Version）。
+- **封箱重装：** 菜单选项 **2** 或 `x-ui update`。重新运行安装脚本会就地重装固定版 `v3.12.0`。
+- **版本选择：** 封箱安装器和菜单拒绝 `v3.12.0` 以外的标签，也不存在开发版渠道。
 
 更新会保留你的数据库和设置。在跨大版本升级前请先做一次
 [备份](/docs/operations/backup-restore)。

@@ -599,7 +599,7 @@ export const sections: readonly Section[] = [
       {
         method: 'GET',
         path: '/panel/api/server/getPanelUpdateInfo',
-        summary: 'Check whether a newer 3x-ui release is available on GitHub.',
+        summary: 'Sealed v3.12.0: returns the current version with updateAvailable=false; no GitHub upstream check.',
       },
       {
         method: 'GET',
@@ -707,7 +707,7 @@ export const sections: readonly Section[] = [
         method: 'POST',
         path: '/panel/api/server/updatePanel',
         summary:
-          'Self-update the panel to the latest version. The server restarts on success. Bearer-token callers need admin or node-admin scope.',
+          'Sealed v3.12.0: panel self-update is disabled; this endpoint always returns an error. Bearer-token callers still need admin or node-admin scope.',
         params: [
           {
             name: 'dev',
@@ -723,7 +723,7 @@ export const sections: readonly Section[] = [
         method: 'POST',
         path: '/panel/api/server/setUpdateChannel',
         summary:
-          'Toggle the panel update channel between stable and the rolling per-commit dev release. Only effective on dev builds.',
+          'Sealed v3.12.0: update-channel switching is disabled; this endpoint always returns an error.',
         params: [
           {
             name: 'dev',
@@ -2167,7 +2167,7 @@ export const sections: readonly Section[] = [
         method: 'POST',
         path: '/panel/api/nodes/updatePanel',
         summary:
-          'Trigger the official panel self-updater on each given node (downloads the latest release and restarts). Only enabled, online nodes are updated; offline/disabled ones are reported as skipped. Set "dev": true to move the nodes to the rolling per-commit dev channel instead of the latest stable release. Returns a per-node result list.',
+          'Sealed v3.12.0: node panel self-updates are disabled; this endpoint always returns an error and does not contact upstream releases.',
         body: '{\n  "ids": [1, 2, 3],\n  "dev": false\n}',
         response:
           '{\n  "success": true,\n  "obj": [\n    { "id": 1, "name": "de-1", "ok": true },\n    { "id": 2, "name": "fr-1", "ok": false, "error": "node is offline" }\n  ]\n}',

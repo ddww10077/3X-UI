@@ -2277,11 +2277,8 @@ _install_xui_service_unit() {
     return 0
 }
 
-# resolve_latest_tag prints the latest stable release tag. It prefers the web
-# releases/latest redirect, which is not subject to the unauthenticated API's
-# 60 req/h-per-IP limit that trips shared CI/CGNAT addresses (the install then
-# fails with "Failed to fetch x-ui version"), and falls back to the API.
-# Stable installation is pinned to the verified v3.12.0 release.
+# resolve_latest_tag is pinned to the sealed v3.12.0 release. It does not query
+# GitHub releases/latest, the GitHub API, dev-latest, main, or any other upstream tag.
 resolve_latest_tag() {
     printf '%s\n' 'v3.12.0'
 }
@@ -2320,7 +2317,10 @@ verify_release_checksum() {
 require_repo_files() {
     local ref="$1" name status
     shift
-    [[ "${ref}" == "main" ]] && return 0
+    if [[ "${ref}" != "stable-v3.12.0" && "${ref}" != "v3.12.0" ]]; then
+        echo -e "${red}Unsupported repository ref ${ref}. Only stable-v3.12.0 and v3.12.0 are allowed.${plain}"
+        exit 1
+    fi
     for name in "$@"; do
         status=$(curl -sIL --retry 3 --connect-timeout 15 -o /dev/null -w '%{http_code}' "https://raw.githubusercontent.com/ddww10077/3X-UI/${ref}/${name}")
         if [[ "${status}" != "200" ]]; then
@@ -2346,7 +2346,7 @@ install_x-ui() {
             echo -e "${red}Failed to fetch x-ui version, it may be due to GitHub API restrictions, please try it later${plain}"
             exit 1
         fi
-        echo -e "Got x-ui latest version: ${tag_version}, beginning the installation..."
+        echo -e "Using sealed pinned version: ${tag_version}, beginning the installation..."
         curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o ${xui_folder}-linux-$(arch).tar.gz https://github.com/ddww10077/3X-UI/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz
         if [[ $? -ne 0 ]]; then
             echo -e "${red}Downloading x-ui failed, please be sure that your server can access GitHub ${plain}"
@@ -2359,18 +2359,16 @@ install_x-ui() {
         fi
         verify_release_checksum "https://github.com/ddww10077/3X-UI/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz" "${xui_folder}-linux-$(arch).tar.gz"
     else
-        tag_version=$1
-        if [[ "$tag_version" == "dev" || "$tag_version" == "dev-latest" ]]; then
+        requested_tag=$1
+        if [[ "$requested_tag" == "dev" || "$requested_tag" == "dev-latest" ]]; then
             echo -e "${red}Dev builds are disabled. This repository installs stable releases only.${plain}"
             exit 1
         fi
-        tag_version_numeric=${tag_version#v}
-        min_version="2.3.5"
-
-        if [[ "$(printf '%s\n' "$min_version" "$tag_version_numeric" | sort -V | head -n1)" != "$min_version" ]]; then
-            echo -e "${red}Please use a newer version (at least v2.3.5). Exiting installation.${plain}"
+        if [[ "$requested_tag" != "v3.12.0" ]]; then
+            echo -e "${red}This sealed repository only installs v3.12.0. Requested ${requested_tag} is rejected.${plain}"
             exit 1
         fi
+        tag_version="v3.12.0"
 
         url="https://github.com/ddww10077/3X-UI/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz"
         echo -e "Beginning to install x-ui ${tag_version}"

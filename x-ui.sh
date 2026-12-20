@@ -783,7 +783,7 @@ install() {
 }
 
 update() {
-    confirm "This function will update all x-ui components to the latest version, and the data will not be lost. Do you want to continue?" "y"
+    confirm "This function reinstalls the sealed v3.12.0 panel from this repository; data is preserved. Do you want to continue?" "y"
     if [[ $? != 0 ]]; then
         LOGE "Cancelled"
         if [[ $# == 0 ]]; then
@@ -833,24 +833,15 @@ replace_xui_script() {
     return 0
 }
 
-# The menu must match the installed panel, so update it from that release's
-# tag; fall back to main only when no script is published for the version.
+# The sealed menu always matches the pinned v3.12.0 branch; it must never
+# fall back to main or another release tag.
 installed_script_url() {
-    local ver
-    ver=$("${xui_folder}/x-ui" -v 2> /dev/null | tr -d '[:space:]')
-    if [[ "$ver" == "3.12.0" ]]; then
-        echo "https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/x-ui.sh"
-    elif [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && curl -fsIL -o /dev/null "https://raw.githubusercontent.com/ddww10077/3X-UI/v${ver}/x-ui.sh"; then
-        echo "https://raw.githubusercontent.com/ddww10077/3X-UI/v${ver}/x-ui.sh"
-    else
-        echo -e "${yellow}No x-ui.sh published for the installed version (${ver:-unknown}), using main${plain}" >&2
-        echo "https://raw.githubusercontent.com/ddww10077/3X-UI/main/x-ui.sh"
-    fi
+    echo "https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/x-ui.sh"
 }
 
 update_menu() {
     echo -e "${yellow}Updating Menu${plain}"
-    confirm "This function will update the menu to the latest changes." "y"
+    confirm "This function refreshes the sealed v3.12.0 menu script from this repository." "y"
     if [[ $? != 0 ]]; then
         LOGE "Cancelled"
         if [[ $# == 0 ]]; then
@@ -870,19 +861,20 @@ update_menu() {
 }
 
 legacy_version() {
-    echo -n "Enter the panel version (like 2.4.0):"
+    echo -n "Enter the panel version:"
     read -r tag_version
 
     if [ -z "$tag_version" ]; then
         echo "Panel version cannot be empty. Exiting."
         exit 1
     fi
-    # Use the pinned fork branch for v3.12.0; other versions use their version tag.
-    local script_ref="v$tag_version"
-    [[ "$tag_version" == "3.12.0" ]] && script_ref="stable-v3.12.0"
-    install_command="bash <(curl -Ls "https://raw.githubusercontent.com/ddww10077/3X-UI/$script_ref/install.sh") v$tag_version"
+    if [[ "$tag_version" != "3.12.0" ]]; then
+        echo "This sealed repository only installs v3.12.0. Requested version ${tag_version} is rejected."
+        exit 1
+    fi
+    install_command="bash <(curl -Ls \"https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/install.sh\") v3.12.0"
 
-    echo "Downloading and installing panel version $tag_version..."
+    echo "Downloading and installing sealed panel version ${tag_version}..."
     eval $install_command
 }
 
