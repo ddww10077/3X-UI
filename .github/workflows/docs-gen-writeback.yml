@@ -1,0 +1,49 @@
+name: Docs Gen Writeback (temp)
+
+# TEMPORARY: regenerate the English API reference pages from the sealed
+# openapi spec and commit them back to the sealed branch. Removed once the
+# generated pages are in step with the spec.
+on:
+  push:
+    branches: [sealed/v3.12.0]
+
+permissions:
+  contents: write
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: docs/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: docs/pnpm-lock.yaml
+
+      - name: Install docs dependencies
+        working-directory: docs
+        run: pnpm install --frozen-lockfile
+
+      - name: Regenerate API reference
+        working-directory: docs
+        run: pnpm gen:api
+
+      - name: Commit generated pages
+        run: |
+          git config user.name "ddww10077"
+          git config user.email "ddww10077@users.noreply.github.com"
+          git add docs/content/docs/en/reference/api
+          if ! git diff --cached --quiet; then
+            git commit -m "docs(sealed): regenerate API reference pages from sealed spec"
+            git push
+          else
+            echo "No generated changes to commit."
+          fi
