@@ -599,7 +599,8 @@ export const sections: readonly Section[] = [
       {
         method: 'GET',
         path: '/panel/api/server/getPanelUpdateInfo',
-        summary: 'Sealed v3.12.0: returns the current version with updateAvailable=false; no GitHub upstream check.',
+        summary:
+          'Sealed v3.12.0: returns the current version with updateAvailable=false; no GitHub upstream check.',
       },
       {
         method: 'GET',

@@ -81,13 +81,13 @@ export default function IndexPage() {
   const history = useOverviewHistory(status, fetched && !fetchError, historyRange);
 
   useEffect(() => {
-    HttpUtil.post<{ accessLogEnable?: boolean }>(
-      '/panel/api/setting/defaultSettings',
-    ).then((msg) => {
-      if (msg?.success && msg.obj) {
-        setAccessLogEnable(!!msg.obj.accessLogEnable);
-      }
-    });
+    HttpUtil.post<{ accessLogEnable?: boolean }>('/panel/api/setting/defaultSettings').then(
+      (msg) => {
+        if (msg?.success && msg.obj) {
+          setAccessLogEnable(!!msg.obj.accessLogEnable);
+        }
+      },
+    );
   }, []);
 
   const displayVersion = useMemo(() => window.X_UI_CUR_VER || '?', []);

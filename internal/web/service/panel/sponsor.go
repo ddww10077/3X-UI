@@ -8,17 +8,17 @@ import (
 // Sponsor is one paid placement kept for API/response compatibility. The
 // sealed v3.12.0 build does not load an upstream sponsor advertisement.
 type Sponsor struct {
-	ID     string            `json:"id" example:"acme-2026-10"`
-	Name   string            `json:"name" example:"Acme VPS"`
-	Enable *bool             `json:"enable,omitempty" example:"true"`
-	Slots  []string          `json:"slots"`
-	From   *time.Time        `json:"from,omitempty" example:"2026-10-01T00:00:00Z"`
-	Until  time.Time         `json:"until" example:"2026-11-01T00:00:00Z"`
-	Logo   string            `json:"logo,omitempty" example:"/sponsors/logo/acme.png"`
-	Title  map[string]string `json:"title"`
-	Text   map[string]string `json:"text"`
-	Link   string            `json:"link" example:"https://acme.example/?utm_source=3x-ui"`
-	Contact string           `json:"contact,omitempty" example:"https://t.me/example"`
+	ID      string            `json:"id" example:"acme-2026-10"`
+	Name    string            `json:"name" example:"Acme VPS"`
+	Enable  *bool             `json:"enable,omitempty" example:"true"`
+	Slots   []string          `json:"slots"`
+	From    *time.Time        `json:"from,omitempty" example:"2026-10-01T00:00:00Z"`
+	Until   time.Time         `json:"until" example:"2026-11-01T00:00:00Z"`
+	Logo    string            `json:"logo,omitempty" example:"/sponsors/logo/acme.png"`
+	Title   map[string]string `json:"title"`
+	Text    map[string]string `json:"text"`
+	Link    string            `json:"link" example:"https://acme.example/?utm_source=3x-ui"`
+	Contact string            `json:"contact,omitempty" example:"https://t.me/example"`
 }
 
 // SponsorList is the active sponsor set plus the contact link for new sponsors.

@@ -24,7 +24,7 @@ type PanelService struct{}
 type PanelUpdateInfo struct {
 	Channel         string `json:"channel"`
 	CurrentVersion  string `json:"currentVersion"`
-	LatestVersion  string `json:"latestVersion"`
+	LatestVersion   string `json:"latestVersion"`
 	CurrentCommit   string `json:"currentCommit,omitempty"`
 	LatestCommit    string `json:"latestCommit,omitempty"`
 	UpdateAvailable bool   `json:"updateAvailable"`

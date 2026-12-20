@@ -190,7 +190,10 @@ export default function OverviewActionBar({
         </Tooltip>
       ) : null}
 
-      <span className="ov-panel-version ov-mono" title={t('pages.index.version') || 'Panel version'}>
+      <span
+        className="ov-panel-version ov-mono"
+        title={t('pages.index.version') || 'Panel version'}
+      >
         {formatPanelVersion(panelVersion)}
       </span>
 
