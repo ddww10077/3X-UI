@@ -192,7 +192,7 @@ export default function OverviewActionBar({
 
       <span
         className="ov-panel-version ov-mono"
-        title={t('pages.index.version') || 'Panel version'}
+        title={t('pages.index.currentPanelVersion') || 'Panel version'}
       >
         {formatPanelVersion(panelVersion)}
       </span>
