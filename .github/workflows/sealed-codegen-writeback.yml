@@ -1,0 +1,42 @@
+# TEMPORARY sealed codegen writeback.
+# Regenerates OpenAPI artifacts on the sealed branch and commits the result back
+# so the generated corpus matches the backend after sponsor removal. Remove this
+# workflow once the codegen check in ci.yml is green.
+name: sealed-codegen-writeback
+
+on:
+  push:
+    branches: [sealed/v3.12.0]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  codegen-writeback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Regenerate schemas, examples and OpenAPI
+        run: npm run gen
+        working-directory: frontend
+      - name: Sync panel spec to docs copy
+        run: cp frontend/public/openapi.json docs/public/openapi.json
+      - name: Commit regenerated artifacts
+        run: |
+          git add frontend/src/generated frontend/public/openapi.json docs/public/openapi.json
+          if git diff --cached --quiet; then
+            echo "No generated changes to write back."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(sealed): regenerate OpenAPI artifacts after sponsor removal"
+          git push
