@@ -2277,10 +2277,13 @@ _install_xui_service_unit() {
     return 0
 }
 
-# resolve_latest_tag is pinned to the sealed v3.12.0 release. It does not query
-# GitHub releases/latest, the GitHub API, dev-latest, main, or any other upstream tag.
+# resolve_latest_tag is pinned to the sealed v3.12.0 release artifact tag. It does
+# not query GitHub releases/latest, the GitHub API, dev-latest, main, or any
+# other upstream tag. The historical v3.12.0 release is kept untouched; the
+# sealed rebuild with sponsor ads and upstream links removed lives under the
+# sealed tag below.
 resolve_latest_tag() {
-    printf '%s\n' 'v3.12.0'
+    printf '%s\n' 'v3.12.0-sealed.1'
 }
 
 # Releases publish <asset>.sha256 next to each archive. A mismatch or a failed
@@ -2317,8 +2320,8 @@ verify_release_checksum() {
 require_repo_files() {
     local ref="$1" name status
     shift
-    if [[ "${ref}" != "stable-v3.12.0" && "${ref}" != "v3.12.0" ]]; then
-        echo -e "${red}Unsupported repository ref ${ref}. Only stable-v3.12.0 and v3.12.0 are allowed.${plain}"
+    if [[ "${ref}" != "stable-v3.12.0" && "${ref}" != "v3.12.0" && "${ref}" != "v3.12.0-sealed.1" ]]; then
+        echo -e "${red}Unsupported repository ref ${ref}. Only stable-v3.12.0 and v3.12.0-sealed.1 are allowed.${plain}"
         exit 1
     fi
     for name in "$@"; do
@@ -2364,11 +2367,13 @@ install_x-ui() {
             echo -e "${red}Dev builds are disabled. This repository installs stable releases only.${plain}"
             exit 1
         fi
-        if [[ "$requested_tag" != "v3.12.0" ]]; then
+        if [[ "$requested_tag" != "v3.12.0" && "$requested_tag" != "v3.12.0-sealed.1" ]]; then
             echo -e "${red}This sealed repository only installs v3.12.0. Requested ${requested_tag} is rejected.${plain}"
             exit 1
         fi
-        tag_version="v3.12.0"
+        # v3.12.0 is accepted as an alias for the sealed rebuild; both install the
+        # ad-free fixed-version panel from this repository.
+        tag_version="v3.12.0-sealed.1"
 
         url="https://github.com/ddww10077/3X-UI/releases/download/${tag_version}/x-ui-linux-$(arch).tar.gz"
         echo -e "Beginning to install x-ui ${tag_version}"
@@ -2384,7 +2389,7 @@ install_x-ui() {
         fi
         verify_release_checksum "${url}" "${xui_folder}-linux-$(arch).tar.gz"
     fi
-    # The v3.12.0 companion scripts are served from this repository's stable branch.
+    # Companion scripts are served from the matching sealed repository ref.
     local script_ref="${tag_version}"
     if [[ "${tag_version}" == "v3.12.0" ]]; then
         script_ref="stable-v3.12.0"

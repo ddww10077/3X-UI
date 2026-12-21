@@ -484,8 +484,8 @@ _install_xui_service_unit() {
 require_repo_files() {
     local ref="$1" name status
     shift
-    if [[ "${ref}" != "stable-v3.12.0" && "${ref}" != "v3.12.0" ]]; then
-        _fail "Unsupported repository ref ${ref}. Only stable-v3.12.0 and v3.12.0 are allowed."
+    if [[ "${ref}" != "stable-v3.12.0" && "${ref}" != "v3.12.0" && "${ref}" != "v3.12.0-sealed.1" ]]; then
+        _fail "Unsupported repository ref ${ref}. Only stable-v3.12.0 and v3.12.0-sealed.1 are allowed."
     fi
     for name in "$@"; do
         status=$(${curl_bin} -sIL --retry 3 --connect-timeout 15 -o /dev/null -w '%{http_code}' "https://raw.githubusercontent.com/ddww10077/3X-UI/${ref}/${name}")
@@ -509,8 +509,8 @@ update_x-ui() {
 
     echo -e "${green}Downloading new x-ui version...${plain}"
 
-    # Production updates are pinned to the verified stable release.
-    tag_version="v3.12.0"
+    # Production updates are pinned to the sealed v3.12.0 rebuild release.
+    tag_version="v3.12.0-sealed.1"
     echo -e "Using sealed pinned version: ${tag_version}, beginning the installation..."
     # Companion files are retrieved from this repository's stable branch.
     script_ref="stable-v3.12.0"
