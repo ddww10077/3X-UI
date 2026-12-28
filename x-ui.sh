@@ -868,11 +868,11 @@ legacy_version() {
         echo "Panel version cannot be empty. Exiting."
         exit 1
     fi
-    if [[ "$tag_version" != "3.12.0" ]]; then
-        echo "This sealed repository only installs v3.12.0. Requested version ${tag_version} is rejected."
+    if [[ "$tag_version" != "3.12.0" && "$tag_version" != "3.12.0-VIP" ]]; then
+        echo "This repository only installs v3.12.0-VIP. Requested version ${tag_version} is rejected."
         exit 1
     fi
-    install_command="bash <(curl -Ls \"https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/install.sh\") v3.12.0"
+    install_command="bash <(curl -Ls \"https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/install.sh\") v3.12.0-VIP"
 
     echo "Downloading and installing sealed panel version ${tag_version}..."
     eval $install_command

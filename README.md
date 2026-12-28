@@ -77,7 +77,7 @@ Built as an enhanced fork of the original X-UI project, 3X-UI adds broader proto
 bash <(curl -Ls https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/install.sh)
 ```
 
-This sealed repository installs only the pinned `v3.12.0` release; other tags and rolling dev builds are rejected by the installer.
+This sealed repository installs only the pinned `v3.12.0-VIP` release; other tags and rolling dev builds are rejected by the installer.
 
 During installation a random username, password, and access path are generated. After installation, run `x-ui` to open the management menu, where you can start/stop the service, view or reset your login credentials, manage SSL certificates, and more.
 
