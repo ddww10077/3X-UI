@@ -1,6 +1,0 @@
-# Sealed v3.12.0 fork: dependency updates are disabled.
-# Dependabot is intentionally not configured to open weekly gomod, npm, or
-# GitHub Actions update PRs. Runtime and build dependencies stay at the
-# versions recorded in go.mod, go.sum, package-lock.json, and this workflow.
-version: 2
-updates: []
