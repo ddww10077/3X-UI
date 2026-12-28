@@ -1,4 +1,4 @@
-[English](/README.md) | [فارسی](/README.fa_IR.md) | [العربية](/README.ar_EG.md) | [中文](/README.zh_CN.md) | [Español](/README.es_ES.md) | [Русский](/README.ru_RU.md) | [Türkçe](/README.tr_TR.md)
+[English](/README.en.md) | [فارسی](/README.fa_IR.md) | [العربية](/README.ar_EG.md) | [中文](/README.md) | [Español](/README.es_ES.md) | [Русский](/README.ru_RU.md) | [Türkçe](/README.tr_TR.md)
 
 <p align="center">
   <picture>
@@ -77,7 +77,7 @@
 bash <(curl -Ls https://raw.githubusercontent.com/ddww10077/3X-UI/stable-v3.12.0/install.sh)
 ```
 
-本封箱仓库只安装固定的 `v3.12.0`；安装脚本会拒绝其他标签和滚动 dev 版本。
+本封箱仓库只安装固定的 `v3.12.0-VIP`；安装脚本会拒绝其他标签和滚动 dev 版本。
 
 安装过程中会生成随机的用户名、密码和访问路径。安装完成后，运行 `x-ui` 打开管理菜单，您可以在其中启动/停止服务、查看或重置登录凭据、管理 SSL 证书等。
 
